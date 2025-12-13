@@ -1,8 +1,8 @@
-# NIB EPMO - Software Requirements Specification
+# Zemen Bank EPMO - Software Requirements Specification
 
 ## 1. Introduction
 
-This document outlines the functional and non-functional requirements for the NIB Enterprise Project Management Office (EPMO) application. The system will serve as a centralized platform for managing, tracking, and reporting on all projects within the organization.
+This document outlines the functional and non-functional requirements for the Zemen Bank Enterprise Project Management Office (EPMO) application. The system will serve as a centralized platform for managing, tracking, and reporting on all projects within the organization.
 
 ## 2. Functional Requirements
 
@@ -70,3 +70,5 @@ This document outlines the functional and non-functional requirements for the NI
 ### 3.5. Maintainability
 - **NFR-010:** The codebase must be well-documented, with clear comments for complex logic.
 - **NFR-011:** The application shall follow a consistent coding style and structure.
+
+```

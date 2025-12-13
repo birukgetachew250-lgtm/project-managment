@@ -4,7 +4,7 @@
 import { useAuth } from "@/context/auth-context";
 import { usePathname, useRouter } from "next/navigation";
 import React, { useEffect } from "react";
-import { NibLogo } from "./logo";
+import { ZemenLogo } from "./logo";
 
 const publicPaths = ["/login", "/register"];
 
@@ -12,7 +12,7 @@ function AuthLoadingScreen() {
   return (
     <div className="h-screen w-full flex items-center justify-center bg-background">
       <div className="flex flex-col items-center gap-4">
-        <NibLogo className="w-12 h-12 animate-pulse" />
+        <ZemenLogo className="w-12 h-12 animate-pulse" />
         <p className="text-muted-foreground">Loading your workspace...</p>
       </div>
     </div>

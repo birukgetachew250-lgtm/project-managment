@@ -18,7 +18,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { useAuth } from '@/context/auth-context';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
-import { NibLogo } from '@/components/logo';
+import { ZemenLogo } from '@/components/logo';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
@@ -80,9 +80,9 @@ export default function LoginPage() {
     <Card className="w-full max-w-sm">
       <CardHeader className="text-center">
         <div className="mx-auto mb-4">
-          <NibLogo className="w-12 h-12" />
+          <ZemenLogo className="w-12 h-12" />
         </div>
-        <CardTitle>Welcome Back to NIB EPMO</CardTitle>
+        <CardTitle>Welcome Back to Zemen Bank EPMO</CardTitle>
         <CardDescription>Enter your credentials to access your account.</CardDescription>
       </CardHeader>
       <CardContent>

@@ -1,8 +1,8 @@
-# NIB EPMO User Manual
+# Zemen Bank EPMO User Manual
 
 ## 1. Introduction
 
-Welcome to the NIB EPMO application! This manual will guide you through the main features of the platform and help you get started with managing your projects.
+Welcome to the Zemen Bank EPMO application! This manual will guide you through the main features of the platform and help you get started with managing your projects.
 
 ## 2. Getting Started
 
@@ -96,7 +96,7 @@ The Weekly page offers a broader, summarized view of project progress over a sel
 
 *   Provides a weekly summary of project activities.
 *   Includes KPI cards showing active projects, updated tasks, and completed tasks during the week.
-*   Displays a key planning metric: the number of tasks due in the following week.
+*   Displays a key planning metric: the number of tasks due to be completed in the following week.
 
 **Use Case:**
 This page is ideal for weekly review sessions. It helps teams evaluate overall progress, identify trends, and prepare for upcoming work with a clear understanding of weekly performance and workload.
@@ -123,3 +123,5 @@ This page is ideal for weekly review sessions. It helps teams evaluate overall p
 -   Click on your avatar in the bottom-left corner of the sidebar and select "Profile".
 -   Here you can update your personal information (email, phone number) and change your password.
 -   **Note:** Changing your password will log you out, and you will need to sign in again with your new password.
+
+```

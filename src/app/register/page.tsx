@@ -18,7 +18,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { useAuth } from '@/context/auth-context';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
-import { NibLogo } from '@/components/logo';
+import { ZemenLogo } from '@/components/logo';
 import Link from 'next/link';
 import { useState } from 'react';
 
@@ -83,10 +83,10 @@ export default function RegisterPage() {
     <Card className="w-full max-w-md">
       <CardHeader className="text-center">
         <div className="mx-auto mb-4">
-          <NibLogo className="w-12 h-12" />
+          <ZemenLogo className="w-12 h-12" />
         </div>
         <CardTitle>Create an Account</CardTitle>
-        <CardDescription>Join NIB EPMO to start managing your projects.</CardDescription>
+        <CardDescription>Join Zemen Bank EPMO to start managing your projects.</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>

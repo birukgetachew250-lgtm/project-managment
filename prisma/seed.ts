@@ -74,11 +74,11 @@ async function main() {
 
   // Seed Users
   const users = [
-    { id: 'b1e55c84-9055-4eb5-8bd4-a262538f7e66', name: 'Admin User', firstName: 'Admin', lastName: 'User', email: 'admin@nibepmo.com', phoneNumber: '0900000000', pmoDivisionId: pmoDivisions[0].id, roleIds: [roles[0].id] },
-    { id: 'user-pm-1', name: 'Alice Johnson', firstName: 'Alice', lastName: 'Johnson', email: 'alice@nibepmo.com', phoneNumber: '0911111111', pmoDivisionId: pmoDivisions[0].id, roleIds: [roles[1].id] },
-    { id: 'user-member-1', name: 'Bob Williams', firstName: 'Bob', lastName: 'Williams', email: 'bob@nibepmo.com', phoneNumber: '0922222222', pmoDivisionId: pmoDivisions[0].id, roleIds: [roles[2].id] },
-    { id: 'user-lead-1', name: 'Charlie Brown', firstName: 'Charlie', lastName: 'Brown', email: 'charlie@nibepmo.com', phoneNumber: '0933333333', pmoDivisionId: pmoDivisions[0].id, roleIds: [roles[3].id] },
-    { id: 'user-ceo-1', name: 'Diana Miller', firstName: 'Diana', lastName: 'Miller', email: 'diana@nibepmo.com', phoneNumber: '0944444444', roleIds: [roles[4].id] },
+    { id: 'b1e55c84-9055-4eb5-8bd4-a262538f7e66', name: 'Admin User', firstName: 'Admin', lastName: 'User', email: 'admin@zemenbankepmo.com', phoneNumber: '0900000000', pmoDivisionId: pmoDivisions[0].id, roleIds: [roles[0].id] },
+    { id: 'user-pm-1', name: 'Alice Johnson', firstName: 'Alice', lastName: 'Johnson', email: 'alice@zemenbankepmo.com', phoneNumber: '0911111111', pmoDivisionId: pmoDivisions[0].id, roleIds: [roles[1].id] },
+    { id: 'user-member-1', name: 'Bob Williams', firstName: 'Bob', lastName: 'Williams', email: 'bob@zemenbankepmo.com', phoneNumber: '0922222222', pmoDivisionId: pmoDivisions[0].id, roleIds: [roles[2].id] },
+    { id: 'user-lead-1', name: 'Charlie Brown', firstName: 'Charlie', lastName: 'Brown', email: 'charlie@zemenbankepmo.com', phoneNumber: '0933333333', pmoDivisionId: pmoDivisions[0].id, roleIds: [roles[3].id] },
+    { id: 'user-ceo-1', name: 'Diana Miller', firstName: 'Diana', lastName: 'Miller', email: 'diana@zemenbankepmo.com', phoneNumber: '0944444444', roleIds: [roles[4].id] },
   ];
 
   for (const userData of users) {
@@ -119,7 +119,7 @@ async function main() {
     {
       id: 'proj-2',
       name: 'Capital Market Entry',
-      description: 'Listing of NIB in the Capital Market (ESX) to enable it to sell shares and raise capital.',
+      description: 'Listing of Zemen Bank in the Capital Market (ESX) to enable it to sell shares and raise capital.',
       startDate: new Date('2024-08-15'),
       endDate: new Date('2025-03-15'),
       workingYear: '2024/2025',

@@ -2,14 +2,14 @@
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 
-export function NibLogo({ className }: { className?: string }) {
+export function ZemenLogo({ className }: { className?: string }) {
   return (
     <Image
-      src="/img/logo.png"
-      alt="NIB EPMO Logo"
-      width={48}
-      height={48}
-      className={cn("rounded-md", className)}
+      src="/logo.png"
+      alt="Zemen Bank Logo"
+      width={512}
+      height={512}
+      className={cn("w-12 h-12", className)}
     />
   );
 }

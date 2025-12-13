@@ -50,7 +50,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-import { NibLogo } from "./logo";
+import { ZemenLogo } from "./logo";
 import { NotificationBell } from "./notifications/notification-bell";
 
 const menuItems = [
@@ -96,8 +96,8 @@ function AppSidebar({ className }: { className?: string }) {
     <Sidebar className={cn(className, "sidebar text-sidebar-foreground")}>
       <SidebarHeader>
         <div className="flex items-center gap-2">
-          <NibLogo className="w-8 h-8" />
-          {(isOpen || isMobile) && <h1 className="text-xl font-semibold text-sidebar-foreground truncate">NIB EPMO</h1>}
+          <ZemenLogo className="w-8 h-8" />
+          {(isOpen || isMobile) && <h1 className="text-xl font-semibold text-sidebar-foreground truncate">Zemen Bank EPMO</h1>}
         </div>
       </SidebarHeader>
       <SidebarContent>
