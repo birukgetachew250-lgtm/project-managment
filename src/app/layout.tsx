@@ -14,8 +14,8 @@ export const metadata: Metadata = {
   description: "A project management solution to assign tasks and manage activity online.",
   manifest: "/manifest.json",
   icons: {
-    icon: "/img/logo.svg",
-    apple: "/img/logo.svg",
+    icon: "/logo.png",
+    apple: "/logo.png",
   },
 };
 
