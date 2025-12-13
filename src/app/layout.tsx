@@ -8,8 +8,8 @@ import { AuthShell } from "@/components/auth-shell";
 
 export const metadata: Metadata = {
   title: {
-    default: "NIB EPMO",
-    template: "%s | NIB EPMO",
+    default: "Zemen Bank EPMO",
+    template: "%s | Zemen Bank EPMO",
   },
   description: "A project management solution to assign tasks and manage activity online.",
   manifest: "/manifest.json",
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#733f19",
+  themeColor: "#1a202c",
 };
 
 export default function RootLayout({

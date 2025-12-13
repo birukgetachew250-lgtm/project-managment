@@ -1,6 +1,6 @@
-# Low-Level Design (LLD) for NIB EPMO
+# Low-Level Design (LLD) for Zemen Bank EPMO
 
-This document provides a detailed, technical breakdown of specific features and components within the NIB EPMO application.
+This document provides a detailed, technical breakdown of specific features and components within the Zemen Bank EPMO application.
 
 ## 1. Feature: Project Creation & Editing
 
@@ -193,3 +193,5 @@ This section details the design of the "My Tasks" page, which serves as a person
 6.  They type a new update into the `Textarea` and adjust the `Slider` to indicate their new progress percentage.
 7.  Upon clicking "Post Update", the `addTaskUpdateAction` is called. The backend updates the progress, adds the comment, and potentially changes the task's status (e.g., to `PENDING_REVIEW` if progress is 100%).
 8.  The page re-fetches its data, and the new update appears at the top of the list. The progress bar and task status update automatically.
+
+```

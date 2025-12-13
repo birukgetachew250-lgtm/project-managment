@@ -208,42 +208,40 @@ export function DashboardClient({ initialProjects, projectStatuses, pmoDivisions
         <CelebrationSlider completedProjects={recentlyCompletedProjects} teams={teams} />
       )}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-          <h1 className="text-2xl font-bold">Projects Dashboard</h1>
-          <div className="flex gap-2 w-full sm:w-auto">
-            <Select value={selectedYear} onValueChange={(value) => handleQueryChange('year', value)}>
-              <SelectTrigger className="w-full sm:w-[180px]">
-                <SelectValue placeholder="Select a year" />
-              </SelectTrigger>
-              <SelectContent>
-                {availableYears.map((year: string) => (
-                  <SelectItem key={year} value={year}>
-                    {year === 'all' ? 'All Years' : year}
+        <h1 className="text-2xl font-bold">Projects Dashboard</h1>
+        <div className="flex gap-2 w-full sm:w-auto">
+          <Select value={selectedYear} onValueChange={(value) => handleQueryChange('year', value)}>
+            <SelectTrigger className="w-full sm:w-[180px]">
+              <SelectValue placeholder="Select a year" />
+            </SelectTrigger>
+            <SelectContent>
+              {availableYears.map((year: string) => (
+                <SelectItem key={year} value={year}>
+                  {year === 'all' ? 'All Years' : year}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={selectedDivision} onValueChange={(value) => handleQueryChange('division', value)}>
+            <SelectTrigger className="w-full sm:w-[180px]">
+              <SelectValue placeholder="Select an EPMO division" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All EPMO Divisions</SelectItem>
+              {pmoDivisions.map((div: any) => (
+                  <SelectItem key={div.id} value={div.id}>
+                      {div.name}
                   </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select value={selectedDivision} onValueChange={(value) => handleQueryChange('division', value)}>
-              <SelectTrigger className="w-full sm:w-[180px]">
-                <SelectValue placeholder="Select an EPMO division" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All EPMO Divisions</SelectItem>
-                {pmoDivisions.map((div: any) => (
-                    <SelectItem key={div.id} value={div.id}>
-                        {div.name}
-                    </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </div>
 
       <div className="grid gap-6 sm:grid-cols-1 md:grid-cols-2">
         <Card className="md:col-span-2">
           <CardHeader>
-            <CardTitle>Welcome to NIB EPMO</CardTitle>
+            <CardTitle>Welcome to Zemen Bank EPMO</CardTitle>
             <CardDescription className="whitespace-pre-line">
               This is your centralized platform for managing all EPMO projects.
 Track progress, manage resources, and stay aligned with strategic goals.

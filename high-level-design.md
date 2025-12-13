@@ -1,8 +1,8 @@
-# High-Level Design (HLD) for NIB EPMO
+# High-Level Design (HLD) for Zemen Bank EPMO
 
 ## 1. Introduction
 
-The NIB EPMO (Enterprise Project Management Office) application is a web-based platform designed to centralize project management within the organization. It provides tools for creating and managing projects, milestones, and tasks, tracking progress, managing teams and resources, and generating performance reports. The system aims to enhance visibility, collaboration, and governance across all projects.
+The Zemen Bank EPMO (Enterprise Project Management Office) application is a web-based platform designed to centralize project management within the organization. It provides tools for creating and managing projects, milestones, and tasks, tracking progress, managing teams and resources, and generating performance reports. The system aims to enhance visibility, collaboration, and governance across all projects.
 
 ## 2. Architectural Style
 
@@ -103,3 +103,5 @@ sequenceDiagram
 - The PostgreSQL database is expected to be hosted externally (e.g., on Google Cloud SQL, Neon, etc.), with its connection URL provided via the `DATABASE_URL` environment variable.
 - The build process (`next build`) creates a production-ready standalone Next.js server.
 - The `package.json` `build` script includes `prisma db push` to synchronize the database schema before building the application.
+
+```

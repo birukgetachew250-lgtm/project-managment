@@ -3,13 +3,13 @@ import { MetadataRoute } from 'next'
  
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'NIB EPMO',
-    short_name: 'NIB EPMO',
+    name: 'Zemen Bank EPMO',
+    short_name: 'Zemen Bank EPMO',
     description: 'A project management solution to assign tasks and manage activity online.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#f0f4c4',
-    theme_color: '#4db6ac',
+    background_color: '#ffffff',
+    theme_color: '#D02149',
     icons: [
       {
         src: '/img/logo.png',
