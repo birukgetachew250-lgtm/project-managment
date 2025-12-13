@@ -21,8 +21,6 @@ const config = {
     extend: {
       fontFamily: {
         sans: ["var(--font-sans)", ...fontFamily.sans],
-        body: ["Inter", "sans-serif"],
-        headline: ["Inter", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",
