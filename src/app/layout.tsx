@@ -14,13 +14,13 @@ export const metadata: Metadata = {
   description: "A project management solution to assign tasks and manage activity online.",
   manifest: "/manifest.json",
   icons: {
-    icon: "/img/logo.png",
-    apple: "/img/logo.png",
+    icon: "/img/logo.svg",
+    apple: "/img/logo.svg",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1a202c",
+  themeColor: "#D02149",
 };
 
 export default function RootLayout({
