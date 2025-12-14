@@ -3,14 +3,12 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { useSession, signIn, signOut } from 'next-auth/react';
+import { useSession, signOut } from 'next-auth/react';
 import type { Role, User as PrismaUser } from '@prisma/client';
 import { allPermissions as ALL_PERMISSIONS } from '@/lib/permissions';
 import { useToast } from '@/hooks/use-toast';
 import { useIdle } from 'react-use';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import prisma from '@/lib/db';
-import { getMyTasks } from '@/app/my-tasks/actions';
 import { syncUser } from '@/app/auth/actions';
 
 type LocalUser = PrismaUser & { roles: Role[] };
@@ -22,7 +20,6 @@ interface AuthContextType {
   permissions: Set<string>;
   logout: () => void;
   hasPermission: (permission: string | string[]) => boolean;
-  isUserAdmin: () => boolean;
   fetchLocalUser: () => Promise<void>;
   accessToken: string | null;
 }
@@ -81,7 +78,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     signOut({ redirect: false }).then(() => {
       setLocalUser(null);
       setUserPermissions(new Set());
-      localStorage.clear();
+      localStorage.removeItem('localUser'); // Clear local storage on logout
       router.push('/login');
     });
   }, [router]);
@@ -93,11 +90,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         const syncedUser = await syncUser({
           id: session.user.id,
           email: session.user.email || '',
+          name: session.user.name || '',
         });
 
         if (syncedUser) {
           setLocalUser(syncedUser);
-          localStorage.setItem('localUser', JSON.stringify(syncedUser));
           
           const allPermissions = new Set<string>();
           syncedUser.roles?.forEach(role => {
@@ -109,19 +106,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           });
           setUserPermissions(allPermissions);
         } else {
-            // This case might indicate an issue with syncUser, logout to be safe
+            toast({ title: "Authentication Error", description: "Could not synchronize your user account. Please log in again.", variant: "destructive" });
             logout();
         }
       } catch (e) {
         console.error("Failed to fetch local user details:", e);
+        toast({ title: "Error", description: "An error occurred while fetching your account details.", variant: "destructive" });
         logout();
       } finally {
         setAuthContextLoading(false);
       }
-    } else {
+    } else if (status !== 'loading') {
+      setLocalUser(null);
+      setUserPermissions(new Set());
       setAuthContextLoading(false);
     }
-  }, [session, logout]);
+  }, [session, logout, toast, status]);
 
   useEffect(() => {
       fetchLocalUser();
@@ -148,21 +148,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       });
   };
   
-  const isUserAdmin = useCallback(() => {
-    return localUser?.roles?.some(role => role.name === 'Admin') ?? false;
-  }, [localUser]);
-
   const hasPermission = useCallback((permission: string | string[]) => {
-    if (isUserAdmin()) {
+    const isAdmin = localUser?.roles?.some(role => role.name === 'Admin') ?? false;
+    if (isAdmin) {
         return true;
     }
     if (Array.isArray(permission)) {
       return permission.some(p => userPermissions.has(p));
     }
     return userPermissions.has(permission);
-  }, [userPermissions, isUserAdmin]);
+  }, [userPermissions, localUser]);
 
-  const isAdmin = useMemo(() => isUserAdmin(), [isUserAdmin]);
+  const isAdmin = useMemo(() => localUser?.roles?.some(role => role.name === 'Admin') ?? false, [localUser]);
   const permissions = useMemo(() => userPermissions, [userPermissions]);
   
   const loading = status === 'loading' || authContextLoading;
@@ -174,7 +171,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     permissions,
     logout,
     hasPermission,
-    isUserAdmin,
     fetchLocalUser,
     accessToken: (session as any)?.accessToken || null,
   };
