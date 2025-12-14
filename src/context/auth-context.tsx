@@ -335,15 +335,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       const axiosError = error as AxiosError<AuthResponse>;
       setLoading(false);
       if (axiosError.response) {
-          console.error("Auth service login failed on client. Response:", axiosError.response.data);
           const errorData = axiosError.response.data;
           
+          // Check if the response data is a string (likely HTML)
+          if (typeof errorData === 'string') {
+              console.error("Auth service login failed on client. Received HTML response.");
+              return { isSuccess: false, errors: ['The authentication service is currently unavailable. Please try again later.'] };
+          }
+
           let errorMessage = 'Login failed. Please check your credentials and try again.'; // Default message
           
           if (errorData) {
-            if (typeof errorData === 'string') {
-              errorMessage = errorData;
-            } else if (Array.isArray(errorData) && errorData.length > 0 && typeof errorData[0] === 'string') {
+            if (Array.isArray(errorData) && errorData.length > 0 && typeof errorData[0] === 'string') {
               errorMessage = errorData.join(', ');
             } else if (errorData.errors) {
               if (Array.isArray(errorData.errors) && errorData.errors.length > 0) {
