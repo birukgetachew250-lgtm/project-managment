@@ -5,7 +5,8 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { cn } from "@/lib/utils";
 import { AuthProvider } from "@/context/auth-context";
-import { AuthShell } from "@/components/auth-shell";
+import { auth } from "@/app/api/auth/[...nextauth]/route";
+import { SessionProvider } from "next-auth/react";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -26,11 +27,12 @@ export const viewport: Viewport = {
   themeColor: "#D02149",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const session = await auth();
   return (
     <html lang="en" suppressHydrationWarning>
       <body
@@ -39,10 +41,12 @@ export default function RootLayout({
           inter.variable
         )}
       >
-        <AuthProvider>
-          <AuthShell>{children}</AuthShell>
-          <Toaster />
-        </AuthProvider>
+        <SessionProvider session={session}>
+          <AuthProvider>
+            {children}
+          </AuthProvider>
+        </SessionProvider>
+        <Toaster />
       </body>
     </html>
   );

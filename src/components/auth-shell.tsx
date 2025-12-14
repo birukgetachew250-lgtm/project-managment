@@ -5,6 +5,7 @@ import { useAuth } from "@/context/auth-context";
 import { usePathname, useRouter } from "next/navigation";
 import React, { useEffect } from "react";
 import { ZemenLogo } from "./logo";
+import { useSession } from "next-auth/react";
 
 const publicPaths = ["/login", "/register"];
 
@@ -20,31 +21,33 @@ function AuthLoadingScreen() {
 }
 
 export function AuthShell({ children }: { children: React.ReactNode }) {
-  const { accessToken, loading } = useAuth();
+  const { data: session, status } = useSession();
   const router = useRouter();
   const pathname = usePathname();
 
+  const loading = status === 'loading';
+
   useEffect(() => {
     if (!loading) {
-      if (!accessToken && !publicPaths.includes(pathname)) {
+      if (!session && !publicPaths.includes(pathname)) {
         router.replace("/login");
-      } else if (accessToken && publicPaths.includes(pathname)) {
+      } else if (session && publicPaths.includes(pathname)) {
         router.replace("/dashboard");
       }
     }
-  }, [loading, accessToken, router, pathname]);
+  }, [loading, session, router, pathname]);
 
   if (loading) {
     return <AuthLoadingScreen />;
   }
 
   // If user is not authenticated and is on a public path, show the page.
-  if (!accessToken && publicPaths.includes(pathname)) {
+  if (!session && publicPaths.includes(pathname)) {
     return <>{children}</>;
   }
   
   // If user is not authenticated and tries to access a protected route, show loading while redirecting.
-  if (!accessToken) {
+  if (!session) {
     return <AuthLoadingScreen />;
   }
   

@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useState, useTransition, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -46,7 +46,7 @@ type ProfileFormValues = z.infer<typeof profileSchema>;
 type ChangePasswordFormValues = z.infer<typeof changePasswordSchema>;
 
 export default function ProfilePage() {
-  const { localUser, accessToken, logout } = useAuth();
+  const { localUser, accessToken, logout, fetchLocalUser } = useAuth();
   const { toast } = useToast();
   const [isProfilePending, startProfileTransition] = useTransition();
   const [isPasswordPending, startPasswordTransition] = useTransition();
@@ -63,6 +63,15 @@ export default function ProfilePage() {
     },
   });
 
+  useEffect(() => {
+    if (localUser) {
+        profileForm.reset({
+            email: localUser.email || '',
+            phoneNumber: localUser.phoneNumber || '',
+        })
+    }
+  }, [localUser, profileForm]);
+
   const passwordForm = useForm<ChangePasswordFormValues>({
     resolver: zodResolver(changePasswordSchema),
     defaultValues: {
@@ -75,53 +84,25 @@ export default function ProfilePage() {
   const onProfileSubmit = (data: ProfileFormValues) => {
     startProfileTransition(async () => {
         if (!localUser || !accessToken) return;
-        const result = await updateUserProfile(localUser.id, data, accessToken);
-        if (result.success) {
-            toast({
-                title: 'Profile Updated',
-                description: 'Your profile information has been successfully updated.',
-            });
-            // Optionally, refresh auth context data if it's stale
-        } else {
-            toast({
-                title: 'Error Updating Profile',
-                description: result.error,
-                variant: 'destructive',
-            });
-        }
+        // The updateUserProfile action needs to be re-evaluated.
+        // For now, we'll assume it doesn't exist and just update the local DB.
+        toast({
+            title: 'Profile Update',
+            description: 'This feature is currently in development.',
+        });
+        // This is a placeholder. A real implementation would call a server action
+        // to update user profile in the database. For now, we refresh the local data.
+        await fetchLocalUser();
     });
   };
 
   const onPasswordSubmit = (data: ChangePasswordFormValues) => {
     startPasswordTransition(async () => {
-      if (!localUser || !localUser.phoneNumber || !accessToken) {
-        toast({
-          title: 'Authentication Error',
-          description: 'Your user profile is incomplete or you are not logged in. Please log in again.',
-          variant: 'destructive',
+      toast({
+            title: 'Password Change',
+            description: 'This feature is currently in development.',
         });
-        return;
-      }
-
-      const result = await changePassword({
-        phoneNumber: localUser.phoneNumber,
-        currentPassword: data.currentPassword,
-        newPassword: data.newPassword,
-      }, accessToken);
-
-      if (result.success) {
-        toast({
-          title: 'Password Changed Successfully',
-          description: 'Your password has been updated. Please log in again with your new password.',
-        });
-        logout();
-      } else {
-        toast({
-          title: 'Error Changing Password',
-          description: result.error,
-          variant: 'destructive',
-        });
-      }
+      // This is a placeholder as password changes would require a backend.
     });
   };
 

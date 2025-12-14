@@ -15,13 +15,13 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { useAuth } from '@/context/auth-context';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { ZemenLogo } from '@/components/logo';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
+import { signIn } from 'next-auth/react';
 
 const loginSchema = z.object({
   phoneNumber: z.string().min(1, 'Phone number is required'),
@@ -31,7 +31,6 @@ const loginSchema = z.object({
 type LoginFormValues = z.infer<typeof loginSchema>;
 
 export default function LoginPage() {
-  const { login } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
   const [showPassword, setShowPassword] = useState(false);
@@ -47,30 +46,22 @@ export default function LoginPage() {
   const { isSubmitting } = form.formState;
 
   async function onSubmit(data: LoginFormValues) {
-    const normalizedData = {
-      ...data,
+    const result = await signIn('credentials', {
+      redirect: false,
       phoneNumber: data.phoneNumber.replace(/\D/g, ''),
-    };
+      password: data.password,
+    });
 
-    const result = await login(normalizedData);
-    if (result.isSuccess) {
+    if (result?.ok && !result.error) {
       toast({
         title: 'Login Successful',
         description: "Welcome back! You're being redirected to your dashboard.",
       });
       router.replace('/dashboard');
     } else {
-      const errorValue = result.errors;
-      let description = 'An unknown error occurred.';
-      if (Array.isArray(errorValue) && errorValue.length > 0) {
-        description = errorValue[0];
-      } else if (typeof errorValue === 'string') {
-        description = errorValue;
-      }
-      
       toast({
         title: 'Login Failed',
-        description: description,
+        description: result?.error || 'An unknown error occurred. Please check your credentials.',
         variant: 'destructive',
       });
     }
