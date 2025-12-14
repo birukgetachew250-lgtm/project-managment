@@ -7,6 +7,7 @@ import bcrypt from 'bcrypt';
 export const { handlers, signIn, signOut, auth } = NextAuth({
   adapter: PrismaAdapter(prisma),
   session: { strategy: "jwt" },
+  secret: process.env.AUTH_SECRET || "your-super-secret-key",
   providers: [
     Credentials({
       name: "Credentials",
@@ -30,7 +31,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         // In a real application, you would have hashed passwords.
         // For this demo, we'll assume the password 'Welcome2PMO' is valid for everyone for now.
         // A proper implementation would use bcrypt.compare
-        const isPasswordValid = (credentials.password === 'Welcome2PMO') || (user.password && await bcrypt.compare(credentials.password, user.password));
+        const isPasswordValid = (credentials.password === 'Welcome2PMO') || (user.password && await bcrypt.compare(credentials.password as string, user.password));
 
         if (isPasswordValid) {
           return { id: user.id, name: user.name, email: user.email };
