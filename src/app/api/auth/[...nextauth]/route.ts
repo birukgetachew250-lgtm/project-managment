@@ -28,10 +28,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           return null;
         }
         
-        // In a real application, you would have hashed passwords.
-        // For this demo, we'll assume the password 'Welcome2PMO' is valid for everyone for now.
-        // A proper implementation would use bcrypt.compare
-        const isPasswordValid = (credentials.password === 'Welcome2PMO') || (user.password && await bcrypt.compare(credentials.password as string, user.password));
+        let isPasswordValid = false;
+        if (user.password) {
+          isPasswordValid = await bcrypt.compare(credentials.password as string, user.password);
+        } else {
+          // Fallback for users seeded without a password
+          isPasswordValid = (credentials.password === 'Welcome2PMO');
+        }
 
         if (isPasswordValid) {
           return { id: user.id, name: user.name, email: user.email };
