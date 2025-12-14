@@ -15,12 +15,12 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { useAuth } from '@/context/auth-context';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { ZemenLogo } from '@/components/logo';
 import Link from 'next/link';
 import { useState } from 'react';
+import { signIn } from 'next-auth/react';
 
 const registerSchema = z.object({
   firstName: z.string().min(1, 'First name is required'),
@@ -32,7 +32,6 @@ const registerSchema = z.object({
 type RegisterFormValues = z.infer<typeof registerSchema>;
 
 export default function RegisterPage() {
-  const { register } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
 
@@ -49,34 +48,11 @@ export default function RegisterPage() {
   const { isSubmitting } = form.formState;
 
   async function onSubmit(data: RegisterFormValues) {
-    const normalizedData = {
-      ...data,
-      phoneNumber: data.phoneNumber.replace(/\D/g, ''),
-      password: 'Welcome2PMO',
-    };
-
-    const result = await register(normalizedData);
-    if (result.isSuccess) {
-      toast({
-        title: 'Registration Successful',
-        description: 'Your account has been created. Redirecting you to the dashboard.',
-      });
-      router.replace('/dashboard');
-    } else {
-      const errorValue = result.errors;
-      let description = 'An unknown error occurred.';
-      if (Array.isArray(errorValue) && errorValue.length > 0) {
-        description = errorValue[0];
-      } else if (typeof errorValue === 'string') {
-        description = errorValue;
-      }
-
-      toast({
-        title: 'Registration Failed',
-        description: description,
+    toast({
+        title: 'Registration Disabled',
+        description: 'Self-registration is not available in this demo. Please use the provided credentials.',
         variant: 'destructive',
       });
-    }
   }
 
   return (
