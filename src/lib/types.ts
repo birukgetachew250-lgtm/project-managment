@@ -25,6 +25,8 @@ export type Team = {
   projectId: string;
   teamLeadId: string;
   memberIds: string[];
+  members: User[];
+  teamLead: User;
 };
 
 export type TaskUpdateType = 'COMMENT' | 'STATUS_CHANGE';
@@ -53,6 +55,7 @@ export type Task = {
   updates?: TaskUpdate[];
   completedAt?: string | null;
   createdAt: string;
+  milestoneId: string;
 };
 
 export type Milestone = {
