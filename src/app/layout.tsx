@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { AuthProvider } from "@/context/auth-context";
 import { SessionProvider } from "next-auth/react";
 import { auth } from "@/app/api/auth/[...nextauth]/route";
+import { AuthShell } from "@/components/auth-shell";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -42,9 +43,9 @@ export default async function RootLayout({
         )}
       >
         <SessionProvider session={session}>
-          <AuthProvider>
-            {children}
-          </AuthProvider>
+            <AuthProvider>
+                <AuthShell>{children}</AuthShell>
+            </AuthProvider>
         </SessionProvider>
         <Toaster />
       </body>
