@@ -86,7 +86,7 @@ export default function LoginPage() {
                 <FormItem>
                   <FormLabel>Phone Number</FormLabel>
                   <FormControl>
-                    <Input placeholder="0912345678" {...field} disabled={isSubmitting} />
+                    <Input placeholder="0900000000" {...field} disabled={isSubmitting} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

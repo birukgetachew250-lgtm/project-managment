@@ -1,3 +1,4 @@
+
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { PrismaAdapter } from "@auth/prisma-adapter";
@@ -16,8 +17,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         password: { label: "Password", type: "password" },
       },
       async authorize(credentials) {
-        if (!credentials.phoneNumber || !credentials.password) {
-          return null;
+        if (!credentials?.phoneNumber || !credentials.password) {
+          throw new Error("Please enter your phone number and password.");
         }
 
         const user = await prisma.user.findFirst({
@@ -25,7 +26,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         });
 
         if (!user) {
-          return null;
+          throw new Error("No user found with this phone number.");
         }
         
         let isPasswordValid = false;
@@ -40,7 +41,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           return { id: user.id, name: user.name, email: user.email };
         }
         
-        return null;
+        throw new Error("Incorrect password. Please try again.");
       },
     }),
   ],
@@ -60,5 +61,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   },
   pages: {
     signIn: '/login',
+    error: '/login', // Redirect to login page on error
   }
 });
