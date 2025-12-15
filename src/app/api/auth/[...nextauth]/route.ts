@@ -5,7 +5,12 @@ import { PrismaAdapter } from "@auth/prisma-adapter";
 import prisma from "@/lib/db";
 import bcrypt from 'bcrypt';
 
-export const { handlers, signIn, signOut, auth } = NextAuth({
+export const { 
+    handlers: { GET, POST },
+    signIn, 
+    signOut, 
+    auth 
+} = NextAuth({
   adapter: PrismaAdapter(prisma),
   session: { strategy: "jwt" },
   secret: process.env.AUTH_SECRET || "your-super-secret-key",
@@ -31,12 +36,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         
         let isPasswordValid = false;
         
+        // Scenario 1: User has a hashed password in the database
         if (user.password && user.password.startsWith('$2b$')) {
-          // If it is a hash, use bcrypt to compare
           isPasswordValid = await bcrypt.compare(credentials.password as string, user.password);
         } else {
-          // Otherwise, it's either a plain-text password from the user manager or null from the seed
-          // In either case, check against the default password
+          // Scenario 2: User has a plain-text password from user manager OR
+          // Scenario 3: User was seeded without a password (null)
+          // In both cases, we check against the default password.
           isPasswordValid = (credentials.password === 'Welcome2PMO');
         }
 
