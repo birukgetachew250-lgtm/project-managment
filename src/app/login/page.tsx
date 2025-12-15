@@ -52,6 +52,8 @@ export default function LoginPage() {
       password: data.password,
     });
 
+    console.log('Authentication result:', result);
+
     if (result?.ok && !result.error) {
       toast({
         title: 'Login Successful',
