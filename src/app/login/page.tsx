@@ -46,24 +46,33 @@ export default function LoginPage() {
   const { isSubmitting } = form.formState;
 
   async function onSubmit(data: LoginFormValues) {
-    const result = await signIn('credentials', {
-      redirect: false,
-      phoneNumber: data.phoneNumber.replace(/\D/g, ''),
-      password: data.password,
-    });
-
-    console.log('Authentication result:', result);
-
-    if (result?.ok && !result.error) {
-      toast({
-        title: 'Login Successful',
-        description: "Welcome back! You're being redirected to your dashboard.",
+    try {
+      const result = await signIn('credentials', {
+        redirect: false,
+        phoneNumber: data.phoneNumber.replace(/\D/g, ''),
+        password: data.password,
       });
-      router.replace('/dashboard');
-    } else {
+
+      console.log('Authentication result:', result);
+
+      if (result?.ok && !result.error) {
+        toast({
+          title: 'Login Successful',
+          description: "Welcome back! You're being redirected to your dashboard.",
+        });
+        router.replace('/dashboard');
+      } else {
+        toast({
+          title: 'Login Failed',
+          description: result?.error || 'An unknown error occurred. Please check your credentials.',
+          variant: 'destructive',
+        });
+      }
+    } catch (error) {
+      console.error('Fetch failed during signIn:', error);
       toast({
-        title: 'Login Failed',
-        description: result?.error || 'An unknown error occurred. Please check your credentials.',
+        title: 'Network Error',
+        description: 'Failed to connect to the authentication server. Please check your connection and try again.',
         variant: 'destructive',
       });
     }
