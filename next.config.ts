@@ -17,11 +17,6 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [],
   },
-  experimental: {
-    allowedDevOrigins: [
-        "https://6000-firebase-studio-1765632566188.cluster-fbfjltn375c6wqxlhoehbz44sk.cloudworkstations.dev"
-    ]
-  }
 };
 
 export default withPWA(nextConfig);
