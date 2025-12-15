@@ -1,8 +1,8 @@
-# Zemen Bank EPMO - Software Requirements Specification
+# Zemen Bank PMO - Software Requirements Specification
 
 ## 1. Introduction
 
-This document outlines the functional and non-functional requirements for the Zemen Bank Enterprise Project Management Office (EPMO) application. The system will serve as a centralized platform for managing, tracking, and reporting on all projects within the organization.
+This document outlines the functional and non-functional requirements for the Zemen Bank Enterprise Project Management Office (PMO) application. The system will serve as a centralized platform for managing, tracking, and reporting on all projects within the organization.
 
 ## 2. Functional Requirements
 
@@ -13,7 +13,7 @@ This document outlines the functional and non-functional requirements for the Ze
 - **FR-004:** The system must support a flexible Role-Based Access Control (RBAC) system where permissions can be assigned to roles.
 
 ### 2.2. Project Management
-- **FR-005:** Authorized users (e.g., Project Managers) shall be able to create new projects, providing details such as name, description, start/end dates, owning EPMO division, and responsible departments.
+- **FR-005:** Authorized users (e.g., Project Managers) shall be able to create new projects, providing details such as name, description, start/end dates, owning PMO division, and responsible departments.
 - **FR-006:** Users shall be able to view a list of all projects they have permission to see.
 - **FR-007:** Authorized users shall be able to edit the details of existing projects.
 - **FR-008:** The system shall support archiving of completed or handed-over projects. Archived projects should be viewable on a separate "Archive" page.
@@ -44,7 +44,7 @@ This document outlines the functional and non-functional requirements for the Ze
   - **FR-020.2:** Payment requests shall go through an approval workflow.
 
 ### 2.6. Organizational Structure Management
-- **FR-021:** Admins shall be able to create, edit, and delete EPMO Divisions.
+- **FR-021:** Admins shall be able to create, edit, and delete PMO Divisions.
 - **FR-022:** Admins shall be able to create, edit, and delete Departments.
 - **FR-023:** Admins shall be able to create and manage project-specific Teams, assigning a lead and members.
 
@@ -70,5 +70,3 @@ This document outlines the functional and non-functional requirements for the Ze
 ### 3.5. Maintainability
 - **NFR-010:** The codebase must be well-documented, with clear comments for complex logic.
 - **NFR-011:** The application shall follow a consistent coding style and structure.
-
-```

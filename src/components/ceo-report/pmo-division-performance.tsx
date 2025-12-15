@@ -75,15 +75,15 @@ export function PmoDivisionPerformance({ projects, pmoDivisions, projectStatuses
     return (
         <Card className="md:col-span-2">
             <CardHeader>
-                <CardTitle>EPMO Division Performance</CardTitle>
-                <CardDescription>A breakdown of key metrics for each EPMO division.</CardDescription>
+                <CardTitle>PMO Division Performance</CardTitle>
+                <CardDescription>A breakdown of key metrics for each PMO division.</CardDescription>
             </CardHeader>
             <CardContent>
               <TooltipProvider>
                 <div className="border rounded-md">
                     {/* Header Row - visible on medium screens and up */}
                     <div className="hidden md:flex p-4 bg-muted/50 border-b font-semibold text-sm text-muted-foreground">
-                        <div className="flex-1">EPMO Division</div>
+                        <div className="flex-1">PMO Division</div>
                         <div className="w-32 text-center">Total Projects</div>
                         <div className="w-32 text-center">Completion Rate</div>
                         <div className="w-32 text-center">Overdue</div>
@@ -140,7 +140,7 @@ export function PmoDivisionPerformance({ projects, pmoDivisions, projectStatuses
                         </Accordion>
                     ) : (
                         <div className="text-center p-8 text-muted-foreground">
-                            No EPMO divisions found.
+                            No PMO divisions found.
                         </div>
                     )}
                 </div>
@@ -149,4 +149,3 @@ export function PmoDivisionPerformance({ projects, pmoDivisions, projectStatuses
         </Card>
     );
 }
-

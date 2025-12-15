@@ -64,7 +64,7 @@ const menuItems = [
   { href: "/archive", label: "Archive", icon: Archive, permission: 'projects:read' },
   { href: "/milestones", label: "Milestones", icon: Milestone, permission: 'milestones:view' },
   { href: "/gantt", label: "Gantt", icon: GanttChartSquare, permission: 'gantt:view' },
-  { href: "/pmo-divisions", label: "EPMO Divisions", icon: Library, permission: 'pmo-divisions:view' },
+  { href: "/pmo-divisions", label: "PMO Divisions", icon: Library, permission: 'pmo-divisions:view' },
   { href: "/departments", label: "Departments", icon: Building2, permission: 'departments:read' },
   { href: "/teams", label: "Teams", icon: UsersRound, permission: 'teams:read' },
   { href: "/payments", label: "Payments", icon: DollarSign, permission: 'payments:view' },
@@ -97,7 +97,7 @@ function AppSidebar({ className }: { className?: string }) {
       <SidebarHeader>
         <div className="flex items-center gap-2">
           <ZemenLogo className="w-8 h-8" />
-          {(isOpen || isMobile) && <h1 className="text-xl font-semibold text-sidebar-foreground truncate">Zemen Bank EPMO</h1>}
+          {(isOpen || isMobile) && <h1 className="text-xl font-semibold text-sidebar-foreground truncate">Zemen Bank PMO</h1>}
         </div>
       </SidebarHeader>
       <SidebarContent>

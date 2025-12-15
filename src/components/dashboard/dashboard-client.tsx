@@ -224,10 +224,10 @@ export function DashboardClient({ initialProjects, projectStatuses, pmoDivisions
           </Select>
           <Select value={selectedDivision} onValueChange={(value) => handleQueryChange('division', value)}>
             <SelectTrigger className="w-full sm:w-[180px]">
-              <SelectValue placeholder="Select an EPMO division" />
+              <SelectValue placeholder="Select an PMO division" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All EPMO Divisions</SelectItem>
+              <SelectItem value="all">All PMO Divisions</SelectItem>
               {pmoDivisions.map((div: any) => (
                   <SelectItem key={div.id} value={div.id}>
                       {div.name}
@@ -241,9 +241,9 @@ export function DashboardClient({ initialProjects, projectStatuses, pmoDivisions
       <div className="grid gap-6 sm:grid-cols-1 md:grid-cols-2">
         <Card className="md:col-span-2">
           <CardHeader>
-            <CardTitle>Welcome to Zemen Bank EPMO</CardTitle>
+            <CardTitle>Welcome to Zemen Bank PMO</CardTitle>
             <CardDescription className="whitespace-pre-line">
-              This is your centralized platform for managing all EPMO projects.
+              This is your centralized platform for managing all PMO projects.
 Track progress, manage resources, and stay aligned with strategic goals.
 Built for collaboration, visibility, and streamlined delivery.
 Let’s keep projects on track—together.
@@ -405,9 +405,9 @@ Let’s keep projects on track—together.
       <div className="grid gap-6 sm:grid-cols-1 md:grid-cols-3">
         <Card>
           <CardHeader>
-            <CardTitle>Projects by Owning EPMO Division</CardTitle>
+            <CardTitle>Projects by Owning PMO Division</CardTitle>
             <CardDescription>
-              Distribution of projects across owning EPMO divisions.
+              Distribution of projects across owning PMO divisions.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -444,14 +444,14 @@ Let’s keep projects on track—together.
       <div className="grid gap-6 md:grid-cols-2">
           <Card>
             <CardHeader>
-            <CardTitle>Organization EPMO Divisions</CardTitle>
+            <CardTitle>Organization PMO Divisions</CardTitle>
             <CardDescription>
-              A list of all EPMO divisions.
+              A list of all PMO divisions.
               {hasPermission('pmo-divisions:view') && (
                 <>
                   {' '}Manage them in the{' '}
                   <Link href="/pmo-divisions" className="text-primary hover:underline">
-                    EPMO Divisions page
+                    PMO Divisions page
                   </Link>
                   .
                 </>
@@ -480,7 +480,7 @@ Let’s keep projects on track—together.
                 ))
                 ) : (
                 <p className="text-sm text-muted-foreground text-center py-4">
-                    No EPMO divisions found.
+                    No PMO divisions found.
                 </p>
                 )}
             </div>

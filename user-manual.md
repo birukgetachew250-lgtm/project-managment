@@ -1,8 +1,8 @@
-# Zemen Bank EPMO User Manual
+# Zemen Bank PMO User Manual
 
 ## 1. Introduction
 
-Welcome to the Zemen Bank EPMO application! This manual will guide you through the main features of the platform and help you get started with managing your projects.
+Welcome to the Zemen Bank PMO application! This manual will guide you through the main features of the platform and help you get started with managing your projects.
 
 ## 2. Getting Started
 
@@ -123,5 +123,3 @@ This page is ideal for weekly review sessions. It helps teams evaluate overall p
 -   Click on your avatar in the bottom-left corner of the sidebar and select "Profile".
 -   Here you can update your personal information (email, phone number) and change your password.
 -   **Note:** Changing your password will log you out, and you will need to sign in again with your new password.
-
-```

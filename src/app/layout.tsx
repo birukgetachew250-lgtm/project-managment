@@ -13,8 +13,8 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
   title: {
-    default: "Zemen Bank EPMO",
-    template: "%s | Zemen Bank EPMO",
+    default: "Zemen Bank PMO",
+    template: "%s | Zemen Bank PMO",
   },
   description: "A project management solution to assign tasks and manage activity online.",
   manifest: "/manifest.json",

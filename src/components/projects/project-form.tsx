@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import { useFieldArray, useForm } from "react-hook-form";
@@ -76,7 +75,7 @@ const projectSchema = z.object({
   endDate: z.date({ required_error: "An end date is required."}),
   workingYear: z.string().nonempty("An active working year must be set on the Settings page."),
   statusId: z.string().nonempty("Please select a project status."),
-  pmoDivisionId: z.string().nonempty("Please select an EPMO division."),
+  pmoDivisionId: z.string().nonempty("Please select an PMO division."),
   projectManagerId: z.string().nonempty("Please select a project manager."),
   responsibleDepartmentIds: z.array(z.string()).nonempty({ message: "At least one department must be responsible." }),
   hasMilestones: z.boolean().default(false),
@@ -381,10 +380,10 @@ export function ProjectForm({ mode, initialData, users, pmoDivisions, department
                     name="pmoDivisionId"
                     render={({ field }) => (
                         <FormItem>
-                            <FormLabel>Owning EPMO Division</FormLabel>
+                            <FormLabel>Owning PMO Division</FormLabel>
                             <Select onValueChange={field.onChange} value={field.value}>
                                 <FormControl>
-                                    <SelectTrigger><SelectValue placeholder="Select an Owning EPMO Division" /></SelectTrigger>
+                                    <SelectTrigger><SelectValue placeholder="Select an Owning PMO Division" /></SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
                                     {pmoDivisions.map(div => <SelectItem key={div.id} value={div.id}>{div.name}</SelectItem>)}
