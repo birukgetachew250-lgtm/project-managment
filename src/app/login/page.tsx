@@ -46,13 +46,32 @@ export default function LoginPage() {
 
   async function onSubmit(data: LoginFormValues) {
     try {
+      // Manually fetch to log the raw response
+      const credentialsResponse = await fetch('/api/auth/callback/credentials', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams({
+          phoneNumber: data.phoneNumber.replace(/\D/g, ''),
+          password: data.password,
+          // We need to get and include the CSRF token for the request to be valid
+          csrfToken: await fetch('/api/auth/csrf').then(res => res.json()).then(data => data.csrfToken),
+          json: 'true',
+        }),
+      });
+
+      const responseText = await credentialsResponse.text();
+      console.log('Raw authentication response from server:', responseText);
+
+      // Now, use the signIn function which will likely fail but we have our log
       const result = await signIn('credentials', {
         redirect: false,
         phoneNumber: data.phoneNumber.replace(/\D/g, ''),
         password: data.password,
       });
 
-      console.log('Authentication result:', result);
+      console.log('Authentication result from signIn():', result);
 
       if (result?.ok && !result.error) {
         toast({
