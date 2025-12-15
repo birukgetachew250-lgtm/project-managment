@@ -30,12 +30,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         }
         
         let isPasswordValid = false;
-        // Check if the password is a valid bcrypt hash
-        const isHash = user.password && user.password.startsWith('$2b$');
-
-        if (isHash) {
+        
+        if (user.password && user.password.startsWith('$2b$')) {
           // If it is a hash, use bcrypt to compare
-          isPasswordValid = await bcrypt.compare(credentials.password as string, user.password!);
+          isPasswordValid = await bcrypt.compare(credentials.password as string, user.password);
         } else {
           // Otherwise, it's either a plain-text password from the user manager or null from the seed
           // In either case, check against the default password
