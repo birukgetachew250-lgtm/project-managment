@@ -30,10 +30,15 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         }
         
         let isPasswordValid = false;
-        if (user.password) {
-          isPasswordValid = await bcrypt.compare(credentials.password as string, user.password);
+        // Check if the password is a valid bcrypt hash
+        const isHash = user.password && user.password.startsWith('$2b$');
+
+        if (isHash) {
+          // If it is a hash, use bcrypt to compare
+          isPasswordValid = await bcrypt.compare(credentials.password as string, user.password!);
         } else {
-          // Fallback for users seeded without a password
+          // Otherwise, it's either a plain-text password from the user manager or null from the seed
+          // In either case, check against the default password
           isPasswordValid = (credentials.password === 'Welcome2PMO');
         }
 
