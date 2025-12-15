@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "db:seed": "prisma db seed",
     "prisma:generate": "prisma generate",
-    "prisma:baseline": "prisma migrate dev --create-only --name init"
+    "prisma:baseline": "prisma migrate dev --create-only --name init",
+    "postinstall": "patch-package && npx update-browserslist-db@latest"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
