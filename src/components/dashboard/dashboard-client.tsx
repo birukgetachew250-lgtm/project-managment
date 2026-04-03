@@ -4,11 +4,10 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
-import { CheckCircle, Clock, AlertOctagon, ShieldAlert, Phone, Target, Award, CircleDot, User, Building } from "lucide-react";
+import { CheckCircle, Clock, AlertOctagon, ShieldAlert, Phone, Target, Award, CircleDot, User, TrendingUp, CalendarClock, FolderKanban } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DepartmentProjectsChart } from "@/components/dashboard/department-projects-chart";
 import { ProjectStatusChart } from "@/components/dashboard/project-status-chart";
-import { ResponsibleDepartmentChart } from "@/components/dashboard/responsible-department-chart";
 import {
   Card,
   CardContent,
@@ -43,6 +42,7 @@ import { Badge } from "../ui/badge";
 import { isPast, max as dateMax, parseISO, format, differenceInDays, endOfDay, isAfter } from 'date-fns';
 import { useAuth } from "@/context/auth-context";
 import { CelebrationSlider } from "./celebration-slider";
+import { cn } from "@/lib/utils";
 
 const StatCardWrapper = ({ children, count, href }: { children: React.ReactNode, count: number, href: string }) => {
   if (count > 0) {
@@ -51,13 +51,14 @@ const StatCardWrapper = ({ children, count, href }: { children: React.ReactNode,
   return <>{children}</>;
 };
 
-export function DashboardClient({ initialProjects, projectStatuses, pmoDivisions, departments, teams, availableYears, currentWorkingYear }: any) {
+export function DashboardClient({ initialProjects, projectStatuses, users, teams, availableYears, currentWorkingYear }: any) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { hasPermission } = useAuth();
+  const { localUser, hasPermission } = useAuth();
+  const isPM = localUser?.roles?.some((r: any) => r.name === 'Project Manager');
   
-  if (!initialProjects || !projectStatuses || !pmoDivisions || !departments || !teams) {
+  if (!initialProjects || !projectStatuses || !teams) {
     return (
       <div className="p-4 sm:p-6 space-y-6">
         <h1 className="text-2xl font-bold">Loading Dashboard...</h1>
@@ -66,17 +67,12 @@ export function DashboardClient({ initialProjects, projectStatuses, pmoDivisions
   }
 
   const selectedYear = searchParams.get('year') || currentWorkingYear;
-  const selectedDivision = searchParams.get('division') || "all";
 
   const { filteredProjects, filteredTeams, activeProjects, recentlyCompletedProjects } = React.useMemo(() => {
     let tempProjects = initialProjects;
 
     if (selectedYear !== "all") {
         tempProjects = tempProjects.filter((p: any) => p.workingYear === selectedYear);
-    }
-    
-    if (selectedDivision !== "all") {
-        tempProjects = tempProjects.filter((p: any) => p.pmoDivisionId === selectedDivision);
     }
     
     const projectIds = new Set(tempProjects.map((p:any) => p.id));
@@ -106,7 +102,7 @@ export function DashboardClient({ initialProjects, projectStatuses, pmoDivisions
       activeProjects: activeProjs,
       recentlyCompletedProjects: recentCompleted
     };
-  }, [selectedYear, selectedDivision, initialProjects, projectStatuses, teams]);
+  }, [selectedYear, initialProjects, projectStatuses, teams]);
 
   const { stats, projectsWithBlockers } = React.useMemo(() => {
     const completedStatusId = projectStatuses.find((s: any) => s.name === 'Completed')?.id;
@@ -139,8 +135,36 @@ export function DashboardClient({ initialProjects, projectStatuses, pmoDivisions
     };
   }, [filteredProjects, projectStatuses]);
 
-  const activeBlockersHref = React.useMemo(() => {
-    if (projectsWithBlockers.length === 1) {
+  // PM-specific data
+  const pmStats = React.useMemo(() => {
+    if (!isPM || !localUser?.id) return null;
+    const myProjects = filteredProjects.filter((p: any) => p.projectManagerId === localUser.id);
+    const completedId = projectStatuses.find((s: any) => s.name === 'Completed')?.id;
+    const nonArchivedNames = ['Active', 'Pending', 'Parked'];
+    const myActive = myProjects.filter((p: any) => nonArchivedNames.includes(p.status?.name));
+    const myCompleted = myProjects.filter((p: any) => p.statusId === completedId);
+    const myOverdue = myActive.filter((p: any) => isAfter(new Date(), endOfDay(parseISO(p.endDate))));
+
+    // Upcoming deadlines (next 30 days, not yet overdue)
+    const upcoming = myActive
+      .filter((p: any) => {
+        const end = parseISO(p.endDate);
+        const daysLeft = differenceInDays(end, new Date());
+        return daysLeft >= 0 && daysLeft <= 30;
+      })
+      .sort((a: any, b: any) => parseISO(a.endDate).getTime() - parseISO(b.endDate).getTime());
+
+    // All tasks from my projects
+    const myTasks = myProjects.flatMap((p: any) => 
+      p.milestones?.flatMap((m: any) => m.tasks?.map((t: any) => ({ ...t, projectName: p.name })) ?? []) ?? []
+    );
+    const myOpenTasks = myTasks.filter((t: any) => t.status !== 'DONE');
+    const myOverdueTasks = myOpenTasks.filter((t: any) => isAfter(new Date(), endOfDay(parseISO(t.endDate))));
+
+    return { myProjects, myActive, myCompleted, myOverdue, upcoming, myOpenTasks, myOverdueTasks };
+  }, [isPM, localUser?.id, filteredProjects, projectStatuses]);
+
+  const activeBlockersHref = React.useMemo(() => {    if (projectsWithBlockers.length === 1) {
         return `/projects/${projectsWithBlockers[0].id}?tab=blockers`;
     }
     return `/reports?type=active-blockers&year=${selectedYear}`;
@@ -222,27 +246,14 @@ export function DashboardClient({ initialProjects, projectStatuses, pmoDivisions
               ))}
             </SelectContent>
           </Select>
-          <Select value={selectedDivision} onValueChange={(value) => handleQueryChange('division', value)}>
-            <SelectTrigger className="w-full sm:w-[180px]">
-              <SelectValue placeholder="Select an PMO division" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All PMO Divisions</SelectItem>
-              {pmoDivisions.map((div: any) => (
-                  <SelectItem key={div.id} value={div.id}>
-                      {div.name}
-                  </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
         </div>
       </div>
 
       <div className="grid gap-6 sm:grid-cols-1 md:grid-cols-2">
-        <Card className="md:col-span-2">
+        <Card className="md:col-span-2 page-header-gradient">
           <CardHeader>
-            <CardTitle>Welcome to Zemen Bank PMO</CardTitle>
-            <CardDescription className="whitespace-pre-line">
+            <CardTitle className="text-white text-xl">Welcome to Zemen Bank PMO</CardTitle>
+            <CardDescription className="whitespace-pre-line text-white/80">
               This is your centralized platform for managing all PMO projects.
 Track progress, manage resources, and stay aligned with strategic goals.
 Built for collaboration, visibility, and streamlined delivery.
@@ -251,56 +262,169 @@ Let’s keep projects on track—together.
           </CardHeader>
         </Card>
       </div>
+      {/* PM-Specific Dashboard Section */}
+      {isPM && pmStats && (
+        <div className="space-y-4">
+          <div className="flex items-center gap-2">
+            <div className="h-5 w-1 rounded-full bg-primary" />
+            <h2 className="text-lg font-semibold">My Projects Overview</h2>
+          </div>
 
+          {/* PM Stats */}
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Card className="stat-card-primary">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">My Projects</CardTitle>
+                <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+                  <FolderKanban className="h-4 w-4 text-primary" />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-3xl font-bold">{pmStats.myProjects.length}</div>
+                <p className="text-xs text-muted-foreground mt-1">{pmStats.myActive.length} active · {pmStats.myCompleted.length} completed</p>
+              </CardContent>
+            </Card>
+
+            <Card className={cn("stat-card-primary", pmStats.myOverdue.length > 0 && "border-destructive/40")}>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Overdue Projects</CardTitle>
+                <div className={cn("w-8 h-8 rounded-full flex items-center justify-center", pmStats.myOverdue.length > 0 ? "bg-red-100" : "bg-muted")}>
+                  <AlertOctagon className={cn("h-4 w-4", pmStats.myOverdue.length > 0 ? "text-destructive" : "text-muted-foreground")} />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className={cn("text-3xl font-bold", pmStats.myOverdue.length > 0 && "text-destructive")}>{pmStats.myOverdue.length}</div>
+                <p className="text-xs text-muted-foreground mt-1">projects past their deadline</p>
+              </CardContent>
+            </Card>
+
+            <Card className="stat-card-primary">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Open Tasks</CardTitle>
+                <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center">
+                  <TrendingUp className="h-4 w-4 text-blue-600" />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-3xl font-bold">{pmStats.myOpenTasks.length}</div>
+                <p className="text-xs text-muted-foreground mt-1">{pmStats.myOverdueTasks.length} overdue tasks</p>
+              </CardContent>
+            </Card>
+
+            <Card className="stat-card-primary">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Due This Month</CardTitle>
+                <div className="w-8 h-8 rounded-full bg-orange-100 flex items-center justify-center">
+                  <CalendarClock className="h-4 w-4 text-orange-600" />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-3xl font-bold">{pmStats.upcoming.length}</div>
+                <p className="text-xs text-muted-foreground mt-1">projects due in next 30 days</p>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* PM Project Progress Table */}
+          {pmStats.myActive.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">My Active Projects</CardTitle>
+                <CardDescription>Progress overview for projects you manage.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {pmStats.myActive.map((project: any) => {
+                    const progress = calculateProjectProgress(project);
+                    const endDate = parseISO(project.endDate);
+                    const daysLeft = differenceInDays(endDate, new Date());
+                    const isOverdue = isAfter(new Date(), endOfDay(endDate));
+                    const openBlockers = project.blockers?.filter((b: any) => b.status === 'OPEN').length || 0;
+                    return (
+                      <div key={project.id} className="space-y-2">
+                        <div className="flex items-center justify-between gap-4">
+                          <div className="flex-1 min-w-0">
+                            <Link href={`/projects/${project.id}`} className="font-medium text-sm hover:text-primary truncate block">
+                              {project.name}
+                            </Link>
+                            <div className="flex items-center gap-3 text-xs text-muted-foreground mt-0.5">
+                              <span className={cn(isOverdue ? "text-destructive font-medium" : daysLeft <= 7 ? "text-orange-600 font-medium" : "")}>
+                                {isOverdue ? `Overdue by ${Math.abs(daysLeft)} days` : `${daysLeft} days left`}
+                              </span>
+                              {openBlockers > 0 && <span className="text-destructive">• {openBlockers} blocker{openBlockers > 1 ? 's' : ''}</span>}
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-3">
+                            <Progress value={progress} className="w-32 h-2" />
+                            <span className="text-sm font-semibold w-10 text-right">{Math.round(progress)}%</span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      )}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <StatCardWrapper count={stats.onTimeProjectsCount} href={`/reports?type=on-time&year=${selectedYear}`}>
-          <Card className={stats.onTimeProjectsCount > 0 ? 'hover:bg-muted transition-colors' : ''}>
+          <Card className={`stat-card-primary card-lift ${stats.onTimeProjectsCount > 0 ? 'cursor-pointer' : ''}`}>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">On-Time Completion</CardTitle>
-              <CheckCircle className="h-4 w-4 text-muted-foreground" />
+              <div className="w-8 h-8 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
+                <CheckCircle className="h-4 w-4 text-green-600 dark:text-green-400" />
+              </div>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stats.onTimeProjectsCount}</div>
-              <p className="text-xs text-muted-foreground">projects completed on schedule</p>
+              <div className="text-3xl font-bold">{stats.onTimeProjectsCount}</div>
+              <p className="text-xs text-muted-foreground mt-1">projects completed on schedule</p>
             </CardContent>
           </Card>
         </StatCardWrapper>
         
         <StatCardWrapper count={stats.lateProjectsCount} href={`/reports?type=late&year=${selectedYear}`}>
-          <Card className={stats.lateProjectsCount > 0 ? 'hover:bg-muted transition-colors' : ''}>
+          <Card className={`stat-card-primary card-lift ${stats.lateProjectsCount > 0 ? 'cursor-pointer' : ''}`}>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Late Completion</CardTitle>
-              <Clock className="h-4 w-4 text-muted-foreground" />
+              <div className="w-8 h-8 rounded-full bg-yellow-100 dark:bg-yellow-900/30 flex items-center justify-center">
+                <Clock className="h-4 w-4 text-yellow-600 dark:text-yellow-400" />
+              </div>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stats.lateProjectsCount}</div>
-              <p className="text-xs text-muted-foreground">projects completed after schedule</p>
+              <div className="text-3xl font-bold">{stats.lateProjectsCount}</div>
+              <p className="text-xs text-muted-foreground mt-1">projects completed after schedule</p>
             </CardContent>
           </Card>
         </StatCardWrapper>
 
         <StatCardWrapper count={stats.overdueProjectsCount} href={`/reports?type=overdue&year=${selectedYear}`}>
-          <Card className={stats.overdueProjectsCount > 0 ? 'hover:bg-muted transition-colors' : ''}>
+          <Card className={`stat-card-primary card-lift ${stats.overdueProjectsCount > 0 ? 'cursor-pointer border-destructive/30' : ''}`}>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Overdue Projects</CardTitle>
-              <AlertOctagon className="h-4 w-4 text-muted-foreground" />
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center ${stats.overdueProjectsCount > 0 ? 'bg-red-100 dark:bg-red-900/30' : 'bg-muted'}`}>
+                <AlertOctagon className={`h-4 w-4 ${stats.overdueProjectsCount > 0 ? 'text-destructive' : 'text-muted-foreground'}`} />
+              </div>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stats.overdueProjectsCount}</div>
-              <p className="text-xs text-muted-foreground">active projects past their deadline</p>
+              <div className={`text-3xl font-bold ${stats.overdueProjectsCount > 0 ? 'text-destructive' : ''}`}>{stats.overdueProjectsCount}</div>
+              <p className="text-xs text-muted-foreground mt-1">active projects past their deadline</p>
             </CardContent>
           </Card>
         </StatCardWrapper>
 
         <StatCardWrapper count={stats.totalBlockersCount} href={activeBlockersHref}>
-          <Card className={stats.totalBlockersCount > 0 ? 'hover:bg-muted transition-colors' : ''}>
+          <Card className={`stat-card-primary card-lift ${stats.totalBlockersCount > 0 ? 'cursor-pointer' : ''}`}>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Active Blockers</CardTitle>
-              <ShieldAlert className="h-4 w-4 text-muted-foreground" />
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center ${stats.totalBlockersCount > 0 ? 'bg-orange-100 dark:bg-orange-900/30' : 'bg-muted'}`}>
+                <ShieldAlert className={`h-4 w-4 ${stats.totalBlockersCount > 0 ? 'text-orange-600 dark:text-orange-400' : 'text-muted-foreground'}`} />
+              </div>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stats.totalBlockersCount}</div>
-              <p className="text-xs text-muted-foreground">issues requiring attention</p>
+              <div className={`text-3xl font-bold ${stats.totalBlockersCount > 0 ? 'text-orange-600 dark:text-orange-400' : ''}`}>{stats.totalBlockersCount}</div>
+              <p className="text-xs text-muted-foreground mt-1">issues requiring attention</p>
             </CardContent>
           </Card>
         </StatCardWrapper>
@@ -402,16 +526,16 @@ Let’s keep projects on track—together.
         </CardContent>
       </Card>
 
-      <div className="grid gap-6 sm:grid-cols-1 md:grid-cols-3">
+      <div className="grid gap-6 sm:grid-cols-1 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Projects by Owning PMO Division</CardTitle>
+            <CardTitle>Projects by Project Manager</CardTitle>
             <CardDescription>
-              Distribution of projects across owning PMO divisions.
+              Distribution of projects across project managers.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <DepartmentProjectsChart projects={filteredProjects} pmoDivisions={pmoDivisions} />
+            <DepartmentProjectsChart projects={filteredProjects} users={users} />
           </CardContent>
         </Card>
         <Card>
@@ -425,68 +549,10 @@ Let’s keep projects on track—together.
             <ProjectStatusChart projects={filteredProjects} projectStatuses={projectStatuses} />
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Projects by Responsible Department</CardTitle>
-            <CardDescription>
-              Total projects each department is responsible for.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ResponsibleDepartmentChart 
-              projects={filteredProjects} 
-              departments={departments}
-            />
-          </CardContent>
-        </Card>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-1">
           <Card>
-            <CardHeader>
-            <CardTitle>Organization PMO Divisions</CardTitle>
-            <CardDescription>
-              A list of all PMO divisions.
-              {hasPermission('pmo-divisions:view') && (
-                <>
-                  {' '}Manage them in the{' '}
-                  <Link href="/pmo-divisions" className="text-primary hover:underline">
-                    PMO Divisions page
-                  </Link>
-                  .
-                </>
-              )}
-            </CardDescription>
-            </CardHeader>
-            <CardContent>
-            <div className="space-y-2">
-                {pmoDivisions.length > 0 ? (
-                pmoDivisions.map((division: any, index: number) => (
-                    <React.Fragment key={division.id}>
-                    <div className="flex items-start justify-between p-2 rounded-md hover:bg-muted/50">
-                        <div>
-                        <p className="font-semibold">{division.name}</p>
-                        <p className="text-sm text-muted-foreground">
-                            {division.responsibleName}, {division.responsibleTitle}
-                        </p>
-                        </div>
-                        <a href={`tel:${division.responsiblePhone}`} className="text-sm text-muted-foreground hover:text-primary flex items-center gap-2">
-                            <Phone className="h-4 w-4" />
-                            {division.responsiblePhone}
-                        </a>
-                    </div>
-                    {index < pmoDivisions.length - 1 && <Separator />}
-                    </React.Fragment>
-                ))
-                ) : (
-                <p className="text-sm text-muted-foreground text-center py-4">
-                    No PMO divisions found.
-                </p>
-                )}
-            </div>
-            </CardContent>
-        </Card>
-        <Card>
             <CardHeader>
                 <CardTitle>Project Teams</CardTitle>
                 <CardDescription>

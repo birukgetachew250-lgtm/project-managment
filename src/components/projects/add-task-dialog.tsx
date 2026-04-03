@@ -27,7 +27,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
-import { CalendarIcon, ChevronDown } from "lucide-react";
+import { CalendarIcon, ChevronDown, Paperclip, X, FileText, Image, File } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format, parseISO } from "date-fns";
 import type { Milestone, Project, Task, User, TaskStatus, Team } from "@/lib/types";
@@ -38,7 +38,7 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useMemo, useEffect } from "react";
+import { useMemo, useEffect, useRef, useState } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { useToast } from "@/hooks/use-toast";
 
@@ -52,9 +52,16 @@ type AddTaskDialogProps = {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   project: ProjectWithTeamsAndMilestones;
-  onTaskAdd: (data: Omit<Task, 'id' | 'status'>, milestoneId?: string) => Promise<void>;
+  onTaskAdd: (data: Omit<Task, 'id' | 'status'>, milestoneId?: string) => Promise<string | undefined>;
   users: UserWithRoles[];
 };
+
+function FileIcon({ mimeType }: { mimeType?: string }) {
+  if (!mimeType) return <File className="h-4 w-4 text-gray-400" />;
+  if (mimeType.startsWith('image/')) return <Image className="h-4 w-4 text-blue-500" />;
+  if (mimeType === 'application/pdf') return <FileText className="h-4 w-4 text-red-500" />;
+  return <File className="h-4 w-4 text-gray-400" />;
+}
 
 function createTaskSchema(project: ProjectWithTeamsAndMilestones, hasMilestones: boolean) {
     
@@ -135,6 +142,11 @@ function createTaskSchema(project: ProjectWithTeamsAndMilestones, hasMilestones:
 
 export function AddTaskDialog({ isOpen, onOpenChange, project, onTaskAdd, users }: AddTaskDialogProps) {
 
+  const [pendingFiles, setPendingFiles] = useState<File[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
+
   const { assignableUsers, hasProjectTeams } = useMemo(() => {
     if (!project) return { assignableUsers: [], hasProjectTeams: false };
     const projectHasTeams = project.teams && project.teams.length > 0;
@@ -194,8 +206,25 @@ export function AddTaskDialog({ isOpen, onOpenChange, project, onTaskAdd, users 
         weight: 10,
         milestoneId: hasMilestones ? undefined : "project-level",
       });
+      setPendingFiles([]);
     }
   }, [isOpen, project, form, hasMilestones]);
+
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    const allowed = ['image/', 'application/pdf', 'application/msword',
+      'application/vnd.openxmlformats-officedocument', 'text/', 'application/vnd.ms-excel'];
+    const valid = files.filter(f => allowed.some(prefix => f.type.startsWith(prefix)) && f.size <= 10 * 1024 * 1024);
+    if (valid.length < files.length) {
+      toast({ title: 'Some files skipped', description: 'Only images, PDFs, docs, and spreadsheets up to 10MB are allowed.', variant: 'destructive' });
+    }
+    setPendingFiles(prev => [...prev, ...valid]);
+    e.target.value = '';
+  };
+
+  const removeFile = (index: number) => {
+    setPendingFiles(prev => prev.filter((_, i) => i !== index));
+  };
 
 
   const selectedUsers = useMemo(() => 
@@ -205,7 +234,25 @@ export function AddTaskDialog({ isOpen, onOpenChange, project, onTaskAdd, users 
 
   async function onSubmit(data: z.infer<ReturnType<typeof createTaskSchema>>) {
     const { milestoneId, ...newTaskData } = data;
-    await onTaskAdd(newTaskData as any, milestoneId);
+    const taskId = await onTaskAdd(newTaskData as any, milestoneId);
+
+    if (taskId && pendingFiles.length > 0) {
+      setUploading(true);
+      let uploadedCount = 0;
+      for (const file of pendingFiles) {
+        try {
+          const fd = new FormData();
+          fd.append('file', file);
+          fd.append('taskId', taskId);
+          const res = await fetch('/api/upload', { method: 'POST', body: fd });
+          if (res.ok) uploadedCount++;
+        } catch {}
+      }
+      setUploading(false);
+      if (uploadedCount > 0) {
+        toast({ title: `${uploadedCount} file(s) attached`, description: 'Attachments uploaded to the new task.' });
+      }
+    }
   }
 
   return (
@@ -401,11 +448,45 @@ export function AddTaskDialog({ isOpen, onOpenChange, project, onTaskAdd, users 
                 />
               </form>
             </Form>
+
+            {/* File Attachments */}
+            <div className="py-4 space-y-2">
+              <p className="text-sm font-medium">Attachments (Optional)</p>
+              <p className="text-xs text-muted-foreground">Attach files to this task. Images, PDFs, and documents up to 10MB each are supported.</p>
+              <input
+                ref={fileInputRef}
+                type="file"
+                multiple
+                className="hidden"
+                accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv"
+                onChange={handleFileSelect}
+              />
+              <Button type="button" variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}>
+                <Paperclip className="mr-2 h-4 w-4" />
+                Add Files
+              </Button>
+              {pendingFiles.length > 0 && (
+                <ul className="space-y-1 mt-2">
+                  {pendingFiles.map((file, idx) => (
+                    <li key={idx} className="flex items-center gap-2 text-sm bg-muted rounded-md px-3 py-1.5">
+                      <FileIcon mimeType={file.type} />
+                      <span className="flex-1 truncate">{file.name}</span>
+                      <span className="text-xs text-muted-foreground shrink-0">
+                        {file.size < 1024 * 1024 ? `${(file.size / 1024).toFixed(0)} KB` : `${(file.size / (1024 * 1024)).toFixed(1)} MB`}
+                      </span>
+                      <button type="button" onClick={() => removeFile(idx)} className="text-muted-foreground hover:text-destructive">
+                        <X className="h-4 w-4" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
         </div>
         <DialogFooter className="p-6 pt-4 border-t">
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button type="submit" form="add-task-form" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting ? "Adding..." : "Add Task"}
+          <Button type="submit" form="add-task-form" disabled={form.formState.isSubmitting || uploading}>
+            {form.formState.isSubmitting ? "Adding..." : uploading ? "Uploading files..." : "Add Task"}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -46,7 +46,7 @@ import {
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "../ui/form";
 import { Input } from "../ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import type { Role, User, PmoDivision } from "@prisma/client";
+import type { Role, User } from "@prisma/client";
 import { updateUser, createUser, deleteUser, forgotPasswordForUser, resetPasswordForUser } from "@/app/settings/actions";
 import { Badge } from "../ui/badge";
 import {
@@ -64,7 +64,6 @@ type UserWithRoles = User & { roles: Role[] };
 type UserManagementProps = {
   initialUsers: UserWithRoles[];
   initialRoles: Role[];
-  initialPmoDivisions: PmoDivision[];
   onDataChange: () => void;
 };
 
@@ -73,7 +72,6 @@ const editUserSchema = z.object({
   lastName: z.string().min(1, "Last name is required."),
   email: z.string().email("A valid email is required."),
   phoneNumber: z.string().min(1, "Phone number is required."),
-  pmoDivisionId: z.string().optional(),
   roleIds: z.array(z.string()).refine((value) => value.some((item) => item), {
       message: "You have to select at least one role.",
   }),
@@ -85,7 +83,6 @@ const addUserSchema = z.object({
   lastName: z.string().min(1, "Last name is required."),
   email: z.string().email("A valid email is required."),
   phoneNumber: z.string().min(1, "Phone number is required."),
-  pmoDivisionId: z.string().nonempty("Please select an EPMO division."),
   roleIds: z.array(z.string()).optional(),
 });
 type AddUserFormValues = z.infer<typeof addUserSchema>;
@@ -99,7 +96,7 @@ const resetPasswordSchema = z.object({
 });
 type ResetPasswordFormValues = z.infer<typeof resetPasswordSchema>;
 
-export function UserManagement({ initialUsers, initialRoles, initialPmoDivisions, onDataChange }: UserManagementProps) {
+export function UserManagement({ initialUsers, initialRoles, onDataChange }: UserManagementProps) {
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
   const { accessToken, hasPermission } = useAuth();
@@ -135,7 +132,6 @@ export function UserManagement({ initialUsers, initialRoles, initialPmoDivisions
       lastName: "",
       email: "",
       phoneNumber: "",
-      pmoDivisionId: "",
       roleIds: [],
     },
   });
@@ -147,7 +143,6 @@ export function UserManagement({ initialUsers, initialRoles, initialPmoDivisions
       lastName: "",
       email: "",
       phoneNumber: "",
-      pmoDivisionId: "",
       roleIds: [],
     },
   });
@@ -167,7 +162,6 @@ export function UserManagement({ initialUsers, initialRoles, initialPmoDivisions
       lastName: user.lastName,
       email: user.email,
       phoneNumber: user.phoneNumber ?? '',
-      pmoDivisionId: user.pmoDivisionId ?? '',
       roleIds: user.roles.map(role => role.id),
     });
   };
@@ -433,24 +427,6 @@ export function UserManagement({ initialUsers, initialRoles, initialPmoDivisions
                   )} />
                   <FormField
                       control={editUserForm.control}
-                      name="pmoDivisionId"
-                      render={({ field }) => (
-                          <FormItem>
-                              <FormLabel>EPMO Division</FormLabel>
-                              <Select onValueChange={field.onChange} value={field.value}>
-                                  <FormControl>
-                                      <SelectTrigger><SelectValue placeholder="Select an EPMO division" /></SelectTrigger>
-                                  </FormControl>
-                                  <SelectContent>
-                                      {initialPmoDivisions.map(div => <SelectItem key={div.id} value={div.id}>{div.name}</SelectItem>)}
-                                  </SelectContent>
-                              </Select>
-                              <FormMessage />
-                          </FormItem>
-                      )}
-                  />
-                  <FormField
-                      control={editUserForm.control}
                       name="roleIds"
                       render={({ field }) => (
                           <FormItem className="flex flex-col">
@@ -522,24 +498,6 @@ export function UserManagement({ initialUsers, initialRoles, initialPmoDivisions
                   <FormField control={addUserForm.control} name="email" render={({ field }) => (
                       <FormItem><FormLabel>Email</FormLabel><FormControl><Input placeholder="john.doe@example.com" {...field} /></FormControl><FormMessage /></FormItem>
                   )} />
-                  <FormField
-                      control={addUserForm.control}
-                      name="pmoDivisionId"
-                      render={({ field }) => (
-                          <FormItem>
-                              <FormLabel>EPMO Division</FormLabel>
-                              <Select onValueChange={field.onChange} value={field.value}>
-                                  <FormControl>
-                                      <SelectTrigger><SelectValue placeholder="Select an EPMO division" /></SelectTrigger>
-                                  </FormControl>
-                                  <SelectContent>
-                                      {initialPmoDivisions.map(div => <SelectItem key={div.id} value={div.id}>{div.name}</SelectItem>)}
-                                  </SelectContent>
-                              </Select>
-                              <FormMessage />
-                          </FormItem>
-                      )}
-                  />
                   <FormField
                       control={addUserForm.control}
                       name="roleIds"

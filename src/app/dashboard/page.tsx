@@ -34,13 +34,11 @@ function generateWorkingYears() {
 export default async function DashboardPage() {
     const activeYear = await getCurrentWorkingYear();
 
-    const [allProjects, projectStatuses, pmoDivisions, departments, teams, distinctYears] = await Promise.all([
+    const [allProjects, projectStatuses, users, teams, distinctYears] = await Promise.all([
         prisma.project.findMany({
             include: {
                 status: true,
-                pmoDivision: true,
                 projectManager: true,
-                responsibleDepartments: true,
                 milestones: {
                     include: {
                         tasks: true,
@@ -54,8 +52,9 @@ export default async function DashboardPage() {
             },
         }),
         prisma.projectStatus.findMany(),
-        prisma.pmoDivision.findMany(),
-        prisma.department.findMany(),
+        prisma.user.findMany({
+            include: { roles: true },
+        }),
         prisma.team.findMany({
             include: {
                 teamLead: true,
@@ -84,8 +83,7 @@ export default async function DashboardPage() {
         <DashboardClient
             initialProjects={JSON.parse(JSON.stringify(allProjects))}
             projectStatuses={JSON.parse(JSON.stringify(projectStatuses))}
-            pmoDivisions={JSON.parse(JSON.stringify(pmoDivisions))}
-            departments={JSON.parse(JSON.stringify(departments))}
+            users={JSON.parse(JSON.stringify(users))}
             teams={JSON.parse(JSON.stringify(teams))}
             availableYears={availableYears}
             currentWorkingYear={activeYear}

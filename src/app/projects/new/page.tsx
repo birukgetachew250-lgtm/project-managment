@@ -10,12 +10,10 @@ import { getNewProjectData, createProject } from "../actions";
 import { useAuth } from "@/context/auth-context";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { User, Department, ProjectStatus, PmoDivision } from "@prisma/client";
+import type { User, ProjectStatus } from "@prisma/client";
 
 type NewProjectData = {
   users: User[];
-  pmoDivisions: PmoDivision[];
-  departments: Department[];
   projectStatuses: ProjectStatus[];
 };
 
@@ -105,8 +103,6 @@ export default function NewProjectPage() {
           <ProjectForm
             mode="create"
             users={data.users}
-            pmoDivisions={data.pmoDivisions}
-            departments={data.departments}
             projectStatuses={data.projectStatuses}
             onSubmit={handleCreateProject}
           />

@@ -57,9 +57,6 @@ model User {
   phoneNumber   String?   @unique
   password      String?
 
-  pmoDivision   PmoDivision? @relation(fields: [pmoDivisionId], references: [id])
-  pmoDivisionId String?
-
   roles Role[] @relation("UserRoles")
 
   timelineChangeRequestsMade     TimelineChangeRequest[] @relation("RequestedChanges")
@@ -70,6 +67,11 @@ model User {
   taskUpdates                    TaskUpdate[]
   notificationsSent              Notification[]          @relation("Sender")
   notificationsReceived          Notification[]          @relation("Recipient")
+  auditLogs                      AuditLog[]
+  taskAttachments                TaskAttachment[]        @relation("AttachmentUploader")
+  delegationsMade                RoleDelegation[]        @relation("Delegator")
+  delegationsReceived            RoleDelegation[]        @relation("Delegatee")
+  delegationsReviewed            RoleDelegation[]        @relation("DelegationReviewer")
 
   accounts Account[]
   sessions Session[]
@@ -88,22 +90,6 @@ model Role {
   users User[] @relation("UserRoles")
 }
 
-model PmoDivision {
-  id               String    @id @default(cuid())
-  name             String    @unique
-  responsibleName  String
-  responsibleTitle String
-  responsiblePhone String
-  users            User[]
-  projects         Project[]
-}
-
-model Department {
-  id                     String    @id @default(cuid())
-  name                   String    @unique
-  responsibleForProjects Project[] @relation("ResponsibleDepartments")
-}
-
 model ProjectStatus {
   id       String    @id @default(cuid())
   name     String    @unique
@@ -119,8 +105,6 @@ model Project {
   workingYear      String
   totalCost        Decimal?
   currency         String?
-  pmoDivision      PmoDivision   @relation(fields: [pmoDivisionId], references: [id])
-  pmoDivisionId    String
   status           ProjectStatus @relation(fields: [statusId], references: [id])
   statusId         String
   projectManager   User          @relation(fields: [projectManagerId], references: [id])
@@ -131,7 +115,7 @@ model Project {
   teams                  Team[]
   payments               Payment[]
   timelineChangeRequests TimelineChangeRequest[]
-  responsibleDepartments Department[]            @relation("ResponsibleDepartments")
+  delegations            RoleDelegation[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -157,15 +141,19 @@ model Task {
   title       String
   description String?
   status      String       @default("TODO") // TODO, IN_PROGRESS, PENDING_REVIEW, DONE
+  priority    String       @default("MEDIUM") // LOW, MEDIUM, HIGH, CRITICAL
   startDate   DateTime
   endDate     DateTime
   weight      Int          @default(10)
   progress    Int          @default(0)
   completedAt DateTime?
+  approvalStatus String?   // PENDING_APPROVAL, APPROVED, REJECTED
+  approvalNotes  String?
   milestone   Milestone    @relation(fields: [milestoneId], references: [id], onDelete: Cascade)
   milestoneId String
   assignees   User[]       @relation("TaskAssignees")
   updates     TaskUpdate[]
+  attachments TaskAttachment[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -249,10 +237,60 @@ model Notification {
   message     String
   link        String?
   read        Boolean @default(false)
+  type        String  @default("INFO") // INFO, WARNING, DEADLINE, APPROVAL, DELEGATION, TASK
   recipient   User    @relation("Recipient", fields: [recipientId], references: [id], onDelete: Cascade)
   recipientId String
   sender      User    @relation("Sender", fields: [senderId], references: [id], onDelete: Cascade)
   senderId    String
 
   createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  action     String   // e.g. "CREATE_PROJECT", "UPDATE_TASK", "APPROVE_TASK", "LOGIN"
+  entity     String   // e.g. "Project", "Task", "User"
+  entityId   String?
+  details    Json?    // additional metadata about the action
+  ipAddress  String?
+  userAgent  String?
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId     String
+
+  createdAt  DateTime @default(now())
+}
+
+model TaskAttachment {
+  id         String   @id @default(cuid())
+  fileName   String
+  fileUrl    String
+  fileSize   Int?
+  mimeType   String?
+  task       Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  taskId     String
+  uploadedBy User     @relation("AttachmentUploader", fields: [uploadedById], references: [id])
+  uploadedById String
+
+  createdAt  DateTime @default(now())
+}
+
+model RoleDelegation {
+  id              String    @id @default(cuid())
+  delegatedRole   String    // name of role being delegated
+  reason          String
+  status          String    @default("PENDING") // PENDING, APPROVED, REJECTED
+  reviewNotes     String?
+  startDate       DateTime?
+  endDate         DateTime?
+  delegator       User      @relation("Delegator", fields: [delegatorId], references: [id])
+  delegatorId     String
+  delegatee       User      @relation("Delegatee", fields: [delegateeId], references: [id])
+  delegateeId     String
+  reviewedBy      User?     @relation("DelegationReviewer", fields: [reviewedById], references: [id])
+  reviewedById    String?
+  project         Project?  @relation(fields: [projectId], references: [id])
+  projectId       String?
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 }

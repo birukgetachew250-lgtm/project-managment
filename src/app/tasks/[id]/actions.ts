@@ -33,7 +33,13 @@ export async function getTaskDetails(taskId: string, userId: string) {
                     createdAt: 'desc'
                 }
             },
-            assignees: true
+            assignees: true,
+            attachments: {
+                include: {
+                    uploadedBy: { select: { id: true, name: true } },
+                },
+                orderBy: { createdAt: 'desc' },
+            },
         }
     });
 

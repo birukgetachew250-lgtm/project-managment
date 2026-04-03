@@ -44,3 +44,30 @@ export async function requestPayment(paymentId: string) {
         return { success: false, error: "An unexpected error occurred while requesting the payment." };
     }
 }
+
+export async function createPaymentRequest(data: {
+    projectId: string;
+    title: string;
+    description?: string | null;
+    amount: number;
+    paymentDate: string;
+}) {
+    try {
+        await prisma.payment.create({
+            data: {
+                projectId: data.projectId,
+                title: data.title,
+                description: data.description ?? null,
+                amount: data.amount,
+                paymentDate: new Date(data.paymentDate),
+                status: 'PENDING',
+            },
+        });
+        revalidatePath('/payments');
+        revalidatePath('/payment-approvals');
+        return { success: true };
+    } catch (error) {
+        console.error('Failed to create payment request:', error);
+        return { success: false, error: 'Failed to create payment request.' };
+    }
+}

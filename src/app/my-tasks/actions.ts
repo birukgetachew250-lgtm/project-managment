@@ -46,6 +46,12 @@ export async function getMyTasks(userId: string) {
         },
       },
       assignees: true,
+      attachments: {
+        include: {
+          uploadedBy: { select: { id: true, name: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+      },
     },
     orderBy: {
         createdAt: 'desc'

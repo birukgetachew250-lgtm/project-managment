@@ -11,10 +11,10 @@ import {
   ChartLegendContent,
   type ChartConfig,
 } from "@/components/ui/chart";
-import type { PmoDivision, Project } from "@/lib/types";
+import type { Project } from "@/lib/types";
 
-export function DepartmentProjectsChart({ projects, pmoDivisions }: { projects: Project[], pmoDivisions: PmoDivision[] }) {
-  if (!projects || !pmoDivisions) {
+export function DepartmentProjectsChart({ projects, users }: { projects: any[], users: any[] }) {
+  if (!projects || !users) {
     return (
       <div className="flex h-[300px] w-full items-center justify-center rounded-lg border border-dashed text-muted-foreground">
         Loading chart data...
@@ -22,15 +22,15 @@ export function DepartmentProjectsChart({ projects, pmoDivisions }: { projects: 
     );
   }
 
-  const pmoDivisionMap = new Map(pmoDivisions.map((d) => [d.id, d.name]));
+  const userMap = new Map(users.map((u: any) => [u.id, u.name]));
 
-  const projectsByDivision = projects.reduce((acc, project) => {
-    const divName = pmoDivisionMap.get(project.pmoDivisionId) || "Unknown PMO Division";
-    acc[divName] = (acc[divName] || 0) + 1;
+  const projectsByPM = projects.reduce((acc: Record<string, number>, project: any) => {
+    const pmName = userMap.get(project.projectManagerId) || "Unassigned";
+    acc[pmName] = (acc[pmName] || 0) + 1;
     return acc;
-  }, {} as Record<string, number>);
+  }, {});
 
-  const chartData = Object.entries(projectsByDivision).map(([name, value]) => ({
+  const chartData = Object.entries(projectsByPM).map(([name, value]) => ({
     name,
     projects: value,
   }));

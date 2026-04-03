@@ -70,7 +70,7 @@ const Sidebar = React.forwardRef<
   if (isMobile) {
     return (
       <Sheet open={isOpen} onOpenChange={setIsOpen}>
-        <SheetContent side="left" className="w-[280px] p-0 bg-sidebar border-r">
+        <SheetContent side="left" className="w-[280px] p-0 border-r" style={{background: '#ffffff'}}>
           <SheetHeader className="sr-only">
             <SheetTitle>Navigation Menu</SheetTitle>
           </SheetHeader>
@@ -104,7 +104,7 @@ const SidebarHeader = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("flex h-16 shrink-0 items-center border-b px-4", className)}
+    className={cn("flex h-16 shrink-0 items-center border-b border-border px-4", className)}
     {...props}
   />
 ))
@@ -131,7 +131,7 @@ const SidebarFooter = React.forwardRef<
         <div
         ref={ref}
         className={cn(
-            "mt-auto shrink-0 border-t p-4 transition-all",
+            "mt-auto shrink-0 border-t border-border p-4 transition-all",
             !isOpen && !isMobile && "p-2",
             className
         )}
@@ -178,10 +178,12 @@ const SidebarMenuButton = React.forwardRef<
   const { isOpen, isMobile } = useSidebar()
 
   const commonProps = {
-    variant: isActive ? "secondary" : "ghost" as const,
+    variant: "ghost" as const,
     className: cn(
-      "h-10 w-full justify-start gap-3",
+      "h-10 w-full justify-start gap-3 text-foreground/70 hover:text-foreground hover:bg-primary/5 transition-all duration-150",
+      isActive && "bg-primary/10 text-primary font-semibold border-l-2 border-primary pl-[calc(0.75rem-2px)] rounded-l-none",
       !isOpen && !isMobile && "h-10 w-10 justify-center p-0",
+      isActive && !isOpen && !isMobile && "border-l-0 pl-0 rounded-md bg-primary/10 text-primary",
       className
     ),
     ...props

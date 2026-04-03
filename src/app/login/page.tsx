@@ -23,7 +23,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import { signIn } from 'next-auth/react';
 
 const loginSchema = z.object({
-  phoneNumber: z.string().min(1, 'Phone number is required'),
+  email: z.string().email('Please enter a valid email address'),
   password: z.string().min(1, 'Password is required'),
 });
 
@@ -37,7 +37,7 @@ export default function LoginPage() {
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      phoneNumber: '',
+      email: '',
       password: '',
     },
   });
@@ -48,7 +48,7 @@ export default function LoginPage() {
     try {
       const result = await signIn('credentials', {
         redirect: false,
-        phoneNumber: data.phoneNumber.replace(/\D/g, ''),
+        email: data.email.toLowerCase().trim(),
         password: data.password,
       });
 
@@ -91,12 +91,12 @@ export default function LoginPage() {
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <FormField
               control={form.control}
-              name="phoneNumber"
+              name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Phone Number</FormLabel>
+                  <FormLabel>Email Address</FormLabel>
                   <FormControl>
-                    <Input placeholder="0900000000" {...field} disabled={isSubmitting} />
+                    <Input type="email" placeholder="you@zemenbank.com" {...field} disabled={isSubmitting} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

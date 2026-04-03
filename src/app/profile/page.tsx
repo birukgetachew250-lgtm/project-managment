@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useTransition, useEffect } from 'react';
+import { useState, useTransition, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -23,10 +23,11 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, Camera, Loader2, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { changePassword, updateUserProfile } from './actions';
+import { changePassword, updateUserProfile, updateAvatar } from './actions';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 const profileSchema = z.object({
     email: z.string().email('A valid email is required.'),
@@ -50,10 +51,14 @@ export default function ProfilePage() {
   const { toast } = useToast();
   const [isProfilePending, startProfileTransition] = useTransition();
   const [isPasswordPending, startPasswordTransition] = useTransition();
+  const [isAvatarPending, startAvatarTransition] = useTransition();
 
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const profileForm = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
@@ -106,6 +111,43 @@ export default function ProfilePage() {
     });
   };
 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      toast({ title: 'Invalid file', description: 'Please select an image file.', variant: 'destructive' });
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      toast({ title: 'File too large', description: 'Please choose an image under 2MB.', variant: 'destructive' });
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      setAvatarPreview(ev.target?.result as string);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleAvatarSave = () => {
+    if (!avatarPreview || !localUser) return;
+    startAvatarTransition(async () => {
+      const result = await updateAvatar(localUser.id, avatarPreview);
+      if (result.success) {
+        await fetchLocalUser();
+        setAvatarPreview(null);
+        if (fileInputRef.current) fileInputRef.current.value = '';
+        toast({ title: 'Avatar updated', description: 'Your profile picture has been changed.' });
+      } else {
+        toast({ title: 'Error', description: result.error ?? 'Failed to update avatar.', variant: 'destructive' });
+      }
+    });
+  };
+
+  const userInitials = localUser
+    ? `${localUser.firstName?.[0] ?? ''}${localUser.lastName?.[0] ?? ''}`.toUpperCase()
+    : '?';
+
   return (
     <div className="p-4 sm:p-6">
         <Tabs defaultValue="profile" className="max-w-2xl mx-auto">
@@ -121,7 +163,49 @@ export default function ProfilePage() {
                             This is how others will see you on the site.
                         </CardDescription>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="space-y-6">
+                        {/* Avatar Upload */}
+                        <div className="flex flex-col items-center gap-3 pb-4 border-b">
+                            <div className="relative group">
+                                <Avatar className="w-24 h-24 ring-4 ring-primary/10">
+                                    <AvatarImage src={avatarPreview ?? localUser?.avatar ?? undefined} />
+                                    <AvatarFallback className="bg-primary/10 text-primary text-2xl font-bold">
+                                        {userInitials}
+                                    </AvatarFallback>
+                                </Avatar>
+                                <button
+                                    type="button"
+                                    onClick={() => fileInputRef.current?.click()}
+                                    className="absolute inset-0 flex items-center justify-center rounded-full bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                                    title="Change photo"
+                                >
+                                    <Camera className="w-6 h-6 text-white" />
+                                </button>
+                            </div>
+                            <input
+                                ref={fileInputRef}
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={handleFileChange}
+                            />
+                            {avatarPreview ? (
+                                <div className="flex items-center gap-2">
+                                    <Button size="sm" onClick={handleAvatarSave} disabled={isAvatarPending}>
+                                        {isAvatarPending ? <><Loader2 className="w-3 h-3 mr-1 animate-spin" />Saving...</> : 'Save Photo'}
+                                    </Button>
+                                    <Button size="sm" variant="ghost" onClick={() => { setAvatarPreview(null); if (fileInputRef.current) fileInputRef.current.value = ''; }}>
+                                        <X className="w-3 h-3 mr-1" /> Cancel
+                                    </Button>
+                                </div>
+                            ) : (
+                                <Button size="sm" variant="outline" onClick={() => fileInputRef.current?.click()}>
+                                    <Camera className="w-3.5 h-3.5 mr-1.5" /> Change Photo
+                                </Button>
+                            )}
+                            <p className="text-xs text-muted-foreground">JPG, PNG, WEBP · Max 2MB</p>
+                        </div>
+
                         <Form {...profileForm}>
                             <form onSubmit={profileForm.handleSubmit(onProfileSubmit)} className="space-y-4">
                                 <div className="grid grid-cols-2 gap-4">

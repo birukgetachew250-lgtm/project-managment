@@ -13,25 +13,25 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     Credentials({
       name: "Credentials",
       credentials: {
-        phoneNumber: { label: "Phone Number", type: "text" },
+        email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
       async authorize(credentials) {
         console.log('--- Authorize Function Start ---');
-        console.log('Received credentials:', { phoneNumber: credentials?.phoneNumber });
+        console.log('Received credentials:', { email: credentials?.email });
 
-        if (!credentials?.phoneNumber || !credentials.password) {
-          console.error('Missing phone number or password.');
-          throw new Error("Please enter your phone number and password.");
+        if (!credentials?.email || !credentials.password) {
+          console.error('Missing email or password.');
+          throw new Error("Please enter your email and password.");
         }
 
         const user = await prisma.user.findFirst({
-          where: { phoneNumber: credentials.phoneNumber as string },
+          where: { email: (credentials.email as string).toLowerCase().trim() },
         });
 
         if (!user) {
-          console.error(`No user found with phone number: ${credentials.phoneNumber}`);
-          throw new Error("No user found with this phone number.");
+          console.error(`No user found with email: ${credentials.email}`);
+          throw new Error("No user found with this email address.");
         }
         
         console.log('User found in DB:', { id: user.id, name: user.name });

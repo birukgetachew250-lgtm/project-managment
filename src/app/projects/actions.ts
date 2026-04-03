@@ -15,33 +15,26 @@ import type { Prisma } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
 
 export async function getNewProjectData() {
-    const [users, pmoDivisions, projectStatuses, departments] = await Promise.all([
+    const [users, projectStatuses] = await Promise.all([
         prisma.user.findMany({ include: { roles: { select: { name: true } } } }),
-        prisma.pmoDivision.findMany(),
         prisma.projectStatus.findMany(),
-        prisma.department.findMany(),
       ]);
 
       return {
         users: JSON.parse(JSON.stringify(users)),
-        pmoDivisions: JSON.parse(JSON.stringify(pmoDivisions)),
         projectStatuses: JSON.parse(JSON.stringify(projectStatuses)),
-        departments: JSON.parse(JSON.stringify(departments)),
       }
 }
 
 
 export async function createProject(data: any) {
-    const { milestones, responsibleDepartmentIds, hasCost, payments, hasMilestones, ...projectData } = data;
+    const { milestones, hasCost, payments, hasMilestones, ...projectData } = data;
 
     const newProject = await prisma.project.create({
         data: {
             ...projectData,
             totalCost: hasCost ? new Decimal(projectData.totalCost || 0) : null,
             currency: projectData.currency,
-            responsibleDepartments: {
-                connect: responsibleDepartmentIds.map((id: string) => ({ id }))
-            },
             milestones: hasMilestones && milestones ? {
                 create: milestones.map((m: any) => ({
                     title: m.title,
@@ -75,7 +68,7 @@ export async function createProject(data: any) {
 }
 
 export async function getProjectForEdit(projectId: string) {
-    const [project, users, pmoDivisions, projectStatuses, departments] = await Promise.all([
+    const [project, users, projectStatuses] = await Promise.all([
         prisma.project.findUnique({
             where: { id: projectId },
             include: {
@@ -84,16 +77,11 @@ export async function getProjectForEdit(projectId: string) {
                     tasks: true,
                   }
                 },
-                responsibleDepartments: {
-                    select: { id: true }
-                },
                 payments: true,
             }
         }),
         prisma.user.findMany({ include: { roles: { select: { name: true } } }, orderBy: { name: 'asc' } }),
-        prisma.pmoDivision.findMany({ orderBy: { name: 'asc' } }),
         prisma.projectStatus.findMany({ orderBy: { name: 'asc' } }),
-        prisma.department.findMany({ orderBy: { name: 'asc' } }),
     ]);
 
     if (!project) return null;
@@ -127,21 +115,18 @@ export async function getProjectForEdit(projectId: string) {
         ...project,
         hasCost: project.totalCost !== null,
         hasMilestones: userCreatedMilestones.length > 0,
-        responsibleDepartmentIds: project.responsibleDepartments.map(d => d.id),
     };
 
     return {
         project: JSON.parse(JSON.stringify(normalizedProject)),
         users: JSON.parse(JSON.stringify(users)),
-        pmoDivisions: JSON.parse(JSON.stringify(pmoDivisions)),
         projectStatuses: JSON.parse(JSON.stringify(projectStatuses)),
-        departments: JSON.parse(JSON.stringify(departments)),
     };
 }
 
 
 export async function updateProject(projectId: string, data: any) {
-    const { milestones, responsibleDepartmentIds, hasCost, payments, timelineChangeReason, hasMilestones, ...projectData } = data;
+    const { milestones, hasCost, payments, timelineChangeReason, hasMilestones, ...projectData } = data;
 
     const existingProject = await prisma.project.findUnique({ where: { id: projectId } });
     if (!existingProject) {
@@ -229,14 +214,10 @@ export async function updateProject(projectId: string, data: any) {
                   startDate: projectData.startDate,
                   endDate: endDateChanged ? existingProject.endDate : projectData.endDate,
                   statusId: projectData.statusId,
-                  pmoDivisionId: projectData.pmoDivisionId,
                   projectManagerId: projectData.projectManagerId,
                   workingYear: projectData.workingYear,
                   currency: projectData.currency,
                   totalCost: hasCost ? new Decimal(projectData.totalCost || 0) : null,
-                  responsibleDepartments: {
-                    set: responsibleDepartmentIds.map((id: string) => ({ id }))
-                  }
                 }
             });
 
@@ -496,6 +477,7 @@ export async function addTask(projectId: string, milestoneId: string | null | un
     revalidatePath(`/projects/${projectId}`);
     revalidatePath('/my-tasks');
     revalidatePath('/notifications');
+    return { success: true, taskId: newTask.id };
 }
 
 export async function updateTask(taskId: string, projectId: string, authorId: string, data: any) {
@@ -618,7 +600,7 @@ export async function deleteTask(taskId: string, projectId: string) {
     }
 }
 
-export async function getProjectsPageData(userId: string, filters: { status?: string | null; pmoDivisionId?: string | null; }) {
+export async function getProjectsPageData(userId: string, filters: { status?: string | null; }) {
     const user = await prisma.user.findUnique({
         where: { id: userId },
         include: { roles: true },
@@ -629,14 +611,12 @@ export async function getProjectsPageData(userId: string, filters: { status?: st
             projects: [],
             statuses: [],
             users: [],
-            pmoDivisions: [],
         };
     }
     
-    const [statuses, users, pmoDivisions] = await Promise.all([
+    const [statuses, users] = await Promise.all([
         prisma.projectStatus.findMany({ orderBy: { name: 'asc' } }),
         prisma.user.findMany({ include: { roles: true } }),
-        prisma.pmoDivision.findMany({ orderBy: { name: 'asc' } }),
     ]);
     
     const archivedStatusNames = ['Completed', 'On Handover'];
@@ -654,7 +634,6 @@ export async function getProjectsPageData(userId: string, filters: { status?: st
             notIn: archivedStatusIds,
         },
         ...(filters.status && { statusId: filters.status }),
-        ...(filters.pmoDivisionId && { pmoDivisionId: filters.pmoDivisionId }),
     };
 
     if (!hasAdminPermissions) {
@@ -726,7 +705,6 @@ export async function getProjectsPageData(userId: string, filters: { status?: st
         projects: JSON.parse(JSON.stringify(projects)),
         statuses: JSON.parse(JSON.stringify(statuses.filter(s => !archivedStatusNames.includes(s.name)))),
         users: JSON.parse(JSON.stringify(users)),
-        pmoDivisions: JSON.parse(JSON.stringify(pmoDivisions)),
     };
 }
 
@@ -745,9 +723,7 @@ export async function getProjectDetailsForUser(projectId: string, userId: string
         where: { id: projectId },
         include: {
             status: true,
-            pmoDivision: true,
             projectManager: true,
-            responsibleDepartments: true,
             blockers: true,
             milestones: {
                 include: {

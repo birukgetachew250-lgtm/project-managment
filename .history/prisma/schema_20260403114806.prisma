@@ -1,0 +1,315 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  firstName     String
+  lastName      String
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  avatar        String?
+  phoneNumber   String?   @unique
+  password      String?
+
+  roles Role[] @relation("UserRoles")
+
+  timelineChangeRequestsMade     TimelineChangeRequest[] @relation("RequestedChanges")
+  timelineChangeRequestsReviewed TimelineChangeRequest[] @relation("ReviewedChanges")
+  tasks                          Task[]                  @relation("TaskAssignees")
+  teamsLed                       Team[]                  @relation("TeamLeads")
+  teams                          Team[]                  @relation("TeamMembers")
+  taskUpdates                    TaskUpdate[]
+  notificationsSent              Notification[]          @relation("Sender")
+  notificationsReceived          Notification[]          @relation("Recipient")
+  auditLogs                      AuditLog[]
+  taskAttachments                TaskAttachment[]        @relation("AttachmentUploader")
+  delegationsMade                RoleDelegation[]        @relation("Delegator")
+  delegationsReceived            RoleDelegation[]        @relation("Delegatee")
+  delegationsReviewed            RoleDelegation[]        @relation("DelegationReviewer")
+
+  accounts Account[]
+  sessions Session[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  Project   Project[]
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  permissions String[]
+
+  users User[] @relation("UserRoles")
+}
+
+model PmoDivision {
+  id               String    @id @default(cuid())
+  name             String    @unique
+  responsibleName  String
+  responsibleTitle String
+  responsiblePhone String
+  users            User[]
+  projects         Project[]
+}
+
+model Department {
+  id                     String    @id @default(cuid())
+  name                   String    @unique
+  responsibleForProjects Project[] @relation("ResponsibleDepartments")
+}
+
+model ProjectStatus {
+  id       String    @id @default(cuid())
+  name     String    @unique
+  projects Project[]
+}
+
+model Project {
+  id               String        @id @default(cuid())
+  name             String
+  description      String?
+  startDate        DateTime
+  endDate          DateTime
+  workingYear      String
+  totalCost        Decimal?
+  currency         String?
+  pmoDivision      PmoDivision   @relation(fields: [pmoDivisionId], references: [id])
+  pmoDivisionId    String
+  status           ProjectStatus @relation(fields: [statusId], references: [id])
+  statusId         String
+  projectManager   User          @relation(fields: [projectManagerId], references: [id])
+  projectManagerId String
+
+  milestones             Milestone[]
+  blockers               Blocker[]
+  teams                  Team[]
+  payments               Payment[]
+  timelineChangeRequests TimelineChangeRequest[]
+  responsibleDepartments Department[]            @relation("ResponsibleDepartments")
+  delegations            RoleDelegation[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Milestone {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  startDate   DateTime
+  dueDate     DateTime
+  weight      Int
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId   String
+  tasks       Task[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Task {
+  id          String       @id @default(cuid())
+  title       String
+  description String?
+  status      String       @default("TODO") // TODO, IN_PROGRESS, PENDING_REVIEW, DONE
+  priority    String       @default("MEDIUM") // LOW, MEDIUM, HIGH, CRITICAL
+  startDate   DateTime
+  endDate     DateTime
+  weight      Int          @default(10)
+  progress    Int          @default(0)
+  completedAt DateTime?
+  approvalStatus String?   // PENDING_APPROVAL, APPROVED, REJECTED
+  approvalNotes  String?
+  milestone   Milestone    @relation(fields: [milestoneId], references: [id], onDelete: Cascade)
+  milestoneId String
+  assignees   User[]       @relation("TaskAssignees")
+  updates     TaskUpdate[]
+  attachments TaskAttachment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model TaskUpdate {
+  id                 String @id @default(cuid())
+  text               String
+  type               String @default("COMMENT") // COMMENT or STATUS_CHANGE
+  progressPercentage Int?
+  author             User   @relation(fields: [authorId], references: [id])
+  authorId           String
+  task               Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  taskId             String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Blocker {
+  id          String    @id @default(cuid())
+  description String
+  status      String    @default("OPEN") // OPEN, RESOLVED
+  resolution  String?
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId   String
+  createdAt   DateTime  @default(now())
+  resolvedAt  DateTime?
+}
+
+model Team {
+  id         String  @id @default(cuid())
+  name       String
+  project    Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId  String
+  teamLead   User    @relation("TeamLeads", fields: [teamLeadId], references: [id])
+  teamLeadId String
+  members    User[]  @relation("TeamMembers")
+}
+
+model TimelineChangeRequest {
+  id            String   @id @default(cuid())
+  project       Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId     String
+  oldEndDate    DateTime
+  newEndDate    DateTime
+  reason        String
+  status        String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  reviewNotes   String?
+  requestedBy   User     @relation("RequestedChanges", fields: [requestedById], references: [id])
+  requestedById String
+  reviewedBy    User?    @relation("ReviewedChanges", fields: [reviewedById], references: [id])
+  reviewedById  String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Payment {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  amount      Decimal
+  paymentDate DateTime
+  status      String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  notes       String?
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId   String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Setting {
+  key   String @id
+  value String
+}
+
+model Notification {
+  id          String  @id @default(cuid())
+  message     String
+  link        String?
+  read        Boolean @default(false)
+  type        String  @default("INFO") // INFO, WARNING, DEADLINE, APPROVAL, DELEGATION, TASK
+  recipient   User    @relation("Recipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  recipientId String
+  sender      User    @relation("Sender", fields: [senderId], references: [id], onDelete: Cascade)
+  senderId    String
+
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  action     String   // e.g. "CREATE_PROJECT", "UPDATE_TASK", "APPROVE_TASK", "LOGIN"
+  entity     String   // e.g. "Project", "Task", "User"
+  entityId   String?
+  details    Json?    // additional metadata about the action
+  ipAddress  String?
+  userAgent  String?
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId     String
+
+  createdAt  DateTime @default(now())
+}
+
+model TaskAttachment {
+  id         String   @id @default(cuid())
+  fileName   String
+  fileUrl    String
+  fileSize   Int?
+  mimeType   String?
+  task       Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  taskId     String
+  uploadedBy User     @relation("AttachmentUploader", fields: [uploadedById], references: [id])
+  uploadedById String
+
+  createdAt  DateTime @default(now())
+}
+
+model RoleDelegation {
+  id              String    @id @default(cuid())
+  delegatedRole   String    // name of role being delegated
+  reason          String
+  status          String    @default("PENDING") // PENDING, APPROVED, REJECTED
+  reviewNotes     String?
+  startDate       DateTime?
+  endDate         DateTime?
+  delegator       User      @relation("Delegator", fields: [delegatorId], references: [id])
+  delegatorId     String
+  delegatee       User      @relation("Delegatee", fields: [delegateeId], references: [id])
+  delegateeId     String
+  reviewedBy      User?     @relation("DelegationReviewer", fields: [reviewedById], references: [id])
+  reviewedById    String?
+  project         Project?  @relation(fields: [projectId], references: [id])
+  projectId       String?
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
