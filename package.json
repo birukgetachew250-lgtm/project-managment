@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev -p 9002",
+    "dev": "cross-env NEXTAUTH_URL=http://localhost:9002 next dev -p 9002 --hostname 0.0.0.0",
     "genkit:dev": "genkit start -- tsx src/ai/dev.ts",
     "genkit:watch": "genkit start -- tsx --watch src/ai/dev.ts",
     "build": "prisma generate && prisma migrate deploy && next build",
@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "db:seed": "prisma db seed",
     "prisma:generate": "prisma generate",
-    "prisma:baseline": "prisma migrate dev --create-only --name init"
+    "prisma:baseline": "prisma migrate dev --create-only --name init",
+    "postinstall": "patch-package && npx update-browserslist-db@latest"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -22,7 +23,8 @@
     "@genkit-ai/googleai": "^1.8.0",
     "@genkit-ai/next": "^1.8.0",
     "@hookform/resolvers": "^4.1.3",
-    "@prisma/client": "5.17.0",
+    "@prisma/client": "^5.17.0",
+    "@prisma/config": "^7.1.0",
     "@radix-ui/react-accordion": "^1.2.3",
     "@radix-ui/react-alert-dialog": "^1.1.6",
     "@radix-ui/react-avatar": "^1.1.3",
@@ -43,6 +45,7 @@
     "@radix-ui/react-tabs": "^1.1.3",
     "@radix-ui/react-toast": "^1.2.6",
     "@radix-ui/react-tooltip": "^1.1.8",
+    "@types/nodemailer": "^7.0.11",
     "axios": "^1.7.2",
     "bcrypt": "^5.1.1",
     "class-variance-authority": "^0.7.1",
@@ -50,14 +53,18 @@
     "cmdk": "^1.0.0",
     "date-fns": "^3.6.0",
     "dotenv": "^16.5.0",
+    "embla-carousel-autoplay": "^8.6.0",
     "embla-carousel-react": "^8.1.5",
     "firebase": "^11.9.1",
     "genkit": "^1.8.0",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.7",
     "jwt-decode": "^4.0.0",
     "lucide-react": "^0.475.0",
-    "next": "15.3.8",
+    "next": "15.4.8",
     "next-auth": "^5.0.0-beta.19",
     "next-themes": "^0.3.0",
+    "nodemailer": "^7.0.13",
     "patch-package": "^8.0.0",
     "react": "^18.3.1",
     "react-confetti": "^6.1.0",
@@ -68,6 +75,7 @@
     "recharts": "^2.15.1",
     "tailwind-merge": "^3.0.1",
     "tailwindcss-animate": "^1.0.7",
+    "xlsx": "^0.18.5",
     "zod": "^3.24.2"
   },
   "devDependencies": {
@@ -76,9 +84,10 @@
     "@types/node": "^20",
     "@types/react": "^18",
     "@types/react-dom": "^18",
+    "cross-env": "^10.1.0",
     "genkit-cli": "^1.8.0",
     "postcss": "^8",
-    "prisma": "5.17.0",
+    "prisma": "^5.17.0",
     "tailwindcss": "^3.4.1",
     "tsx": "^4.16.2",
     "typescript": "^5"

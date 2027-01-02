@@ -18,7 +18,9 @@ export const availablePermissions: Record<string, string[]> = {
     'Teams': ['teams:create', 'teams:read', 'teams:update', 'teams:delete'],
     'Payments': ['payments:view'],
     'Payment Approvals': ['payment-approvals:view', 'payment-approvals:manage'],
-    'Reports': ['reports:view'],
+    'Reports': ['reports:view', 'reports:export'],
+    'Audit Logs': ['audit:view'],
+    'Delegation': ['delegation:manage', 'delegation:approve'],
     'Settings': ['settings:manage', 'config:manage-users', 'config:manage-roles'],
 };
 

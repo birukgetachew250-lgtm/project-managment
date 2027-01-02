@@ -34,14 +34,12 @@ export async function getSettingsPageData() {
     activeYearSetting,
     users,
     roles,
-    pmoDivisions
   ] = await Promise.all([
     prisma.projectStatus.findMany({ orderBy: { name: 'asc' } }),
     prisma.project.findMany({ select: { workingYear: true }, distinct: ['workingYear'], orderBy: { workingYear: 'desc' } }),
     prisma.setting.findUnique({ where: { key: 'activeWorkingYear' } }),
     prisma.user.findMany({ include: { roles: true }, orderBy: { name: 'asc' } }),
     prisma.role.findMany({ orderBy: { name: 'asc' } }),
-    prisma.pmoDivision.findMany({ orderBy: { name: 'asc' } })
   ]);
 
   return {
@@ -50,8 +48,39 @@ export async function getSettingsPageData() {
     activeYearSetting: JSON.parse(JSON.stringify(activeYearSetting)),
     users: JSON.parse(JSON.stringify(users)),
     roles: JSON.parse(JSON.stringify(roles)),
-    pmoDivisions: JSON.parse(JSON.stringify(pmoDivisions)),
   };
+}
+
+export async function getGeneralData() {
+  const [projects, activeYearSetting] = await Promise.all([
+    prisma.project.findMany({ select: { workingYear: true }, distinct: ['workingYear'], orderBy: { workingYear: 'desc' } }),
+    prisma.setting.findUnique({ where: { key: 'activeWorkingYear' } }),
+  ]);
+  return {
+    projects: JSON.parse(JSON.stringify(projects)) as { workingYear: string }[],
+    activeYearSetting: JSON.parse(JSON.stringify(activeYearSetting)),
+  };
+}
+
+export async function getStatusData() {
+  const projectStatuses = await prisma.projectStatus.findMany({ orderBy: { name: 'asc' } });
+  return { projectStatuses: JSON.parse(JSON.stringify(projectStatuses)) };
+}
+
+export async function getUserData() {
+  const [users, roles] = await Promise.all([
+    prisma.user.findMany({ include: { roles: true }, orderBy: { name: 'asc' } }),
+    prisma.role.findMany({ orderBy: { name: 'asc' } }),
+  ]);
+  return {
+    users: JSON.parse(JSON.stringify(users)),
+    roles: JSON.parse(JSON.stringify(roles)),
+  };
+}
+
+export async function getRoleData() {
+  const roles = await prisma.role.findMany({ orderBy: { name: 'asc' } });
+  return { roles: JSON.parse(JSON.stringify(roles)) };
 }
 
 // --- Project Status Actions ---
@@ -114,7 +143,7 @@ export async function updateActiveWorkingYear(year: string) {
 }
 
 // --- User Management Actions ---
-export async function updateUser(userId: string, data: { firstName: string, lastName: string, email: string, phoneNumber: string, roleIds: string[], pmoDivisionId?: string }) {
+export async function updateUser(userId: string, data: { firstName: string, lastName: string, email: string, phoneNumber: string, roleIds: string[] }) {
     try {
         await prisma.user.update({
             where: { id: userId },
@@ -124,7 +153,6 @@ export async function updateUser(userId: string, data: { firstName: string, last
                 name: `${data.firstName} ${data.lastName}`,
                 email: data.email,
                 phoneNumber: data.phoneNumber,
-                pmoDivisionId: data.pmoDivisionId,
                 roles: {
                     set: data.roleIds.map(id => ({ id })),
                 }
@@ -139,7 +167,7 @@ export async function updateUser(userId: string, data: { firstName: string, last
     }
 }
 
-export async function createUser(data: { firstName: string, lastName: string, email: string, phoneNumber: string, roleIds: string[], pmoDivisionId: string }, accessToken: string) {
+export async function createUser(data: { firstName: string, lastName: string, email: string, phoneNumber: string, roleIds: string[] }, accessToken: string) {
     if (!accessToken) {
         return { success: false, error: "Authentication token is missing. You may need to log in again." };
     }
@@ -184,7 +212,6 @@ export async function createUser(data: { firstName: string, lastName: string, em
              await prisma.user.update({
                 where: { id: userIdFromIdp },
                 data: {
-                    pmoDivisionId: data.pmoDivisionId,
                     roles: {
                         set: data.roleIds.map(id => ({ id }))
                     }
@@ -199,7 +226,6 @@ export async function createUser(data: { firstName: string, lastName: string, em
                     name: `${data.firstName} ${data.lastName}`,
                     email: data.email,
                     phoneNumber: data.phoneNumber,
-                    pmoDivisionId: data.pmoDivisionId,
                     roles: {
                         connect: data.roleIds.map(id => ({ id }))
                     }

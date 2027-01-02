@@ -10,7 +10,7 @@ import { getProjectsPageData, addTask, updateTask, deleteTask } from "./actions"
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { Search, X } from "lucide-react";
-import type { Task as TaskType, User, Project, Milestone, ProjectStatus, PmoDivision, Team } from "@/lib/types";
+import type { Task as TaskType, User, Project, Milestone, ProjectStatus, Team } from "@/lib/types";
 import { AddTaskDialog } from "@/components/projects/add-task-dialog";
 import { EditTaskDialog } from "@/components/projects/edit-task-dialog";
 import { useToast } from "@/hooks/use-toast";
@@ -43,14 +43,12 @@ export default function ProjectsPage() {
     const [projects, setProjects] = useState<any[]>([]);
     const [allUsers, setAllUsers] = useState<User[]>([]);
     const [statuses, setStatuses] = useState<ProjectStatus[]>([]);
-    const [pmoDivisions, setPmoDivisions] = useState<PmoDivision[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
     const projectsPerPage = 9;
     
     const [selectedStatus, setSelectedStatus] = useState<string | null>(null);
-    const [selectedPmoDivision, setSelectedPmoDivision] = useState<string | null>(null);
 
     const [expandedItem, setExpandedItem] = useState<{ projectId: string; section: 'tasks' | 'teams' } | null>(null);
 
@@ -76,19 +74,17 @@ export default function ProjectsPage() {
             try {
                 const data = await getProjectsPageData(localUser.id, {
                     status: selectedStatus,
-                    pmoDivisionId: selectedPmoDivision,
                 });
                 setProjects(data.projects);
                 setStatuses(data.statuses);
                 setAllUsers(data.users || []);
-                setPmoDivisions(data.pmoDivisions || []);
             } catch (error) {
                 console.error("Failed to fetch projects", error);
             } finally {
                 setIsLoading(false);
             }
         }
-    }, [localUser?.id, selectedStatus, selectedPmoDivision]);
+    }, [localUser?.id, selectedStatus]);
 
     useEffect(() => {
         if (localUser?.id) {
@@ -109,7 +105,7 @@ export default function ProjectsPage() {
     useEffect(() => {
         setCurrentPage(1);
         setExpandedItem(null);
-    }, [searchQuery, selectedStatus, selectedPmoDivision]);
+    }, [searchQuery, selectedStatus]);
 
     const totalPages = Math.ceil(filteredProjects.length / projectsPerPage);
     const paginatedProjects = useMemo(() => {
@@ -124,10 +120,11 @@ export default function ProjectsPage() {
              return;
         }
     
-        await addTask(addingTaskToProject.id, milestoneId || null, localUser.id, data);
+        const result = await addTask(addingTaskToProject.id, milestoneId || null, localUser.id, data);
         toast({ title: "Task Added!", description: `The task "${data.title}" has been added.` });
         setAddingTaskToProject(null);
         await fetchData();
+        return result?.taskId;
     };
 
     const handleTaskUpdate = async (projectId: string, updatedTask: TaskType) => {
@@ -264,19 +261,6 @@ export default function ProjectsPage() {
                             {statuses.map(status => (
                                 <SelectItem key={status.id} value={status.id}>
                                     {status.name}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                    <Select onValueChange={(value) => setSelectedPmoDivision(value === 'all' ? null : value)} value={selectedPmoDivision || 'all'}>
-                        <SelectTrigger className="w-full sm:w-[180px]">
-                            <SelectValue placeholder="Filter by division" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">All EPMO Divisions</SelectItem>
-                            {pmoDivisions.map(division => (
-                                <SelectItem key={division.id} value={division.id}>
-                                    {division.name}
                                 </SelectItem>
                             ))}
                         </SelectContent>

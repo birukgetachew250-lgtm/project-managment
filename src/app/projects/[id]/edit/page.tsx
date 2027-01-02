@@ -136,8 +136,6 @@ export default function EditProjectPage() {
             mode="edit"
             initialData={initialDataForForm}
             users={data.users}
-            pmoDivisions={data.pmoDivisions}
-            departments={data.departments}
             projectStatuses={data.projectStatuses}
             onSubmit={handleUpdateProject}
           />

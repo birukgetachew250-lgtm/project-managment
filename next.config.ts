@@ -1,13 +1,12 @@
 
 import type {NextConfig} from 'next';
 
-const withPWA = require('@ducanh2912/next-pwa').default({
-  dest: 'public',
-  disable: false,
-});
+const pwaOptions = require('./pwa-options');
+const withPWA = require('@ducanh2912/next-pwa').default;
 
 const nextConfig: NextConfig = {
   /* config options here */
+  serverExternalPackages: ['bcrypt'],
   typescript: {
     ignoreBuildErrors: true,
   },
@@ -19,4 +18,7 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withPWA(nextConfig);
+// Only apply PWA plugin for production builds
+const finalConfig = process.env.NODE_ENV === 'production' ? withPWA(pwaOptions)(nextConfig) : nextConfig;
+
+export default finalConfig;

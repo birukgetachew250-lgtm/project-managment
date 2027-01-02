@@ -33,6 +33,7 @@ import * as z from "zod";
 import { addTaskUpdateAction } from '@/app/my-tasks/actions';
 import { approveTaskAction, declineTaskAction } from '@/app/team-view/actions';
 import { DeclineTaskDialog } from '@/components/tasks/decline-task-dialog';
+import { TaskAttachments } from '@/components/tasks/task-attachments';
 import type { TeamViewTask } from '@/app/team-view/page';
 
 
@@ -162,6 +163,7 @@ export default function TaskDetailsPage() {
 
     const assignees = task.assignedUserIds.map(id => userMap.get(id)).filter(Boolean);
 
+    const isAssignee = localUser ? task.assignedUserIds.includes(localUser.id) : false;
     const isPendingReview = task.status === 'PENDING_REVIEW';
     const canReview = isPendingReview && isTeamLeadOrManager;
     const canUpdate = task.status !== 'DONE' && !canReview;
@@ -235,6 +237,13 @@ export default function TaskDetailsPage() {
                                 </div>
                             </CardContent>
                         </Card>
+
+                        <TaskAttachments
+                            taskId={task.id}
+                            initialAttachments={(task as any).attachments ?? []}
+                            canUpload={isAssignee || !!isTeamLeadOrManager}
+                            onAttachmentAdded={fetchTask}
+                        />
                     </div>
 
                     <div className="space-y-6">

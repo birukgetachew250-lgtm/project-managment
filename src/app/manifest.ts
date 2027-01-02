@@ -3,8 +3,8 @@ import { MetadataRoute } from 'next'
  
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Zemen Bank EPMO',
-    short_name: 'Zemen Bank EPMO',
+    name: 'Zemen Bank PMO',
+    short_name: 'Zemen Bank PMO',
     description: 'A project management solution to assign tasks and manage activity online.',
     start_url: '/',
     display: 'standalone',

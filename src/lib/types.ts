@@ -15,8 +15,6 @@ export type User = {
   avatar: string;
   phoneNumber?: string;
   roles?: Role[];
-  pmoDivisionId?: string | null;
-  departmentId?: string | null;
 };
 
 export type Team = {
@@ -69,19 +67,6 @@ export type Milestone = {
     createdAt: string;
 };
 
-export type Department = {
-    id:string;
-    name: string;
-};
-
-export type PmoDivision = {
-    id:string;
-    name: string;
-    responsibleName: string;
-    responsibleTitle: string;
-    responsiblePhone: string;
-};
-
 export type ProjectStatus = {
   id: string;
   name: string;
@@ -105,10 +90,8 @@ export type Project = {
   startDate: string;
   endDate: string;
   statusId: string;
-  pmoDivisionId: string;
   projectManagerId: string;
   workingYear: string;
-  responsibleDepartmentIds: string[];
   milestones: Milestone[];
   blockers?: Blocker[];
 };

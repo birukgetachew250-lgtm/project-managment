@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -29,10 +30,11 @@ import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import type { Task, User, TaskUpdate, TaskStatus } from "@/lib/types";
 import { format, formatDistanceToNow, isPast, parseISO, differenceInDays, isAfter, endOfDay, isToday } from "date-fns";
-import { CheckCircle, XCircle, AlertTriangle, Clock, Check, Target, Award, CalendarCheck } from "lucide-react";
+import { CheckCircle, XCircle, AlertTriangle, Clock, Check, Target, Award, CalendarCheck, ExternalLink, Paperclip } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import type { UserTask } from "@/app/my-tasks/actions";
 import { addTaskUpdateAction, updateTaskStatusAction } from "@/app/my-tasks/actions";
+import { TaskAttachments } from "@/components/tasks/task-attachments";
 import { Slider } from "../ui/slider";
 import { cn } from "@/lib/utils";
 
@@ -86,7 +88,14 @@ const TaskItem = ({
             </AccordionTrigger>
             <AccordionContent className="p-4 pt-0">
                 <div className="space-y-4">
-                    <div className="flex justify-end">
+                    <div className="flex justify-between items-center">
+                        <Link
+                            href={`/tasks/${task.id}`}
+                            className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+                        >
+                            <ExternalLink className="h-3.5 w-3.5" />
+                            View Full Details &amp; Attachments
+                        </Link>
                         <div className="w-48">
                             <Select 
                                 value={task.status} 
@@ -167,6 +176,13 @@ const TaskItem = ({
                             ) : <p className="text-sm text-muted-foreground">No updates posted yet.</p>}
                         </div>
                     </div>
+                    <Separator />
+                    <TaskAttachments
+                        taskId={task.id}
+                        initialAttachments={(task as any).attachments ?? []}
+                        canUpload={task.status !== 'DONE'}
+                    />
+                    <Separator />
                     <div>
                         {task.status === 'DONE' ? (
                             <div className="text-sm text-green-700 font-medium p-3 bg-green-50 rounded-md border border-green-200 mt-4 dark:bg-green-900/30 dark:text-green-400 dark:border-green-800">

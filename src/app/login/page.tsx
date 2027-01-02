@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -24,7 +23,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import { signIn } from 'next-auth/react';
 
 const loginSchema = z.object({
-  phoneNumber: z.string().min(1, 'Phone number is required'),
+  email: z.string().email('Please enter a valid email address'),
   password: z.string().min(1, 'Password is required'),
 });
 
@@ -38,7 +37,7 @@ export default function LoginPage() {
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      phoneNumber: '',
+      email: '',
       password: '',
     },
   });
@@ -46,22 +45,33 @@ export default function LoginPage() {
   const { isSubmitting } = form.formState;
 
   async function onSubmit(data: LoginFormValues) {
-    const result = await signIn('credentials', {
-      redirect: false,
-      phoneNumber: data.phoneNumber.replace(/\D/g, ''),
-      password: data.password,
-    });
-
-    if (result?.ok && !result.error) {
-      toast({
-        title: 'Login Successful',
-        description: "Welcome back! You're being redirected to your dashboard.",
+    try {
+      const result = await signIn('credentials', {
+        redirect: false,
+        email: data.email.toLowerCase().trim(),
+        password: data.password,
       });
-      router.replace('/dashboard');
-    } else {
+
+      console.log('Authentication result from signIn():', result);
+
+      if (result?.ok && !result.error) {
+        toast({
+          title: 'Login Successful',
+          description: "Welcome back! You're being redirected to your dashboard.",
+        });
+        router.replace('/dashboard');
+      } else {
+        toast({
+          title: 'Login Failed',
+          description: result?.error || 'An unknown error occurred. Please check your credentials.',
+          variant: 'destructive',
+        });
+      }
+    } catch (error) {
+      console.error('Fetch failed during signIn:', error);
       toast({
-        title: 'Login Failed',
-        description: result?.error || 'An unknown error occurred. Please check your credentials.',
+        title: 'Network Error',
+        description: 'Failed to connect to the authentication server. Please check your connection and try again.',
         variant: 'destructive',
       });
     }
@@ -73,7 +83,7 @@ export default function LoginPage() {
         <div className="mx-auto mb-4">
           <ZemenLogo className="w-12 h-12" />
         </div>
-        <CardTitle>Welcome Back to Zemen Bank EPMO</CardTitle>
+        <CardTitle>Welcome Back to Zemen Bank PMO</CardTitle>
         <CardDescription>Enter your credentials to access your account.</CardDescription>
       </CardHeader>
       <CardContent>
@@ -81,12 +91,12 @@ export default function LoginPage() {
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <FormField
               control={form.control}
-              name="phoneNumber"
+              name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Phone Number</FormLabel>
+                  <FormLabel>Email Address</FormLabel>
                   <FormControl>
-                    <Input placeholder="0900000000" {...field} disabled={isSubmitting} />
+                    <Input type="email" placeholder="you@zemenbank.com" {...field} disabled={isSubmitting} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

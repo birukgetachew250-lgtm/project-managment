@@ -1,8 +1,8 @@
-# High-Level Design (HLD) for Zemen Bank EPMO
+# High-Level Design (HLD) for Zemen Bank PMO
 
 ## 1. Introduction
 
-The Zemen Bank EPMO (Enterprise Project Management Office) application is a web-based platform designed to centralize project management within the organization. It provides tools for creating and managing projects, milestones, and tasks, tracking progress, managing teams and resources, and generating performance reports. The system aims to enhance visibility, collaboration, and governance across all projects.
+The Zemen Bank PMO (Enterprise Project Management Office) application is a web-based platform designed to centralize project management within the organization. It provides tools for creating and managing projects, milestones, and tasks, tracking progress, managing teams and resources, and generating performance reports. The system aims to enhance visibility, collaboration, and governance across all projects.
 
 ## 2. Architectural Style
 
@@ -65,16 +65,16 @@ sequenceDiagram
     participant User
     participant Frontend
     participant Auth Service
-    participant EPMO Backend
+    participant PMO Backend
 
     User->>Frontend: Enters credentials and clicks "Sign In"
     Frontend->>Auth Service: POST /api/Auth/login with credentials
     Auth Service-->>Frontend: Returns JWT (Access & Refresh Tokens)
     Frontend->>Frontend: Stores tokens in localStorage
-    Frontend->>EPMO Backend: Calls syncUser action with token data
-    EPMO Backend->>Database: UPSERT user record
-    Database-->>EPMO Backend: Returns local user profile with roles
-    EPMO Backend-->>Frontend: Returns local user profile
+    Frontend->>PMO Backend: Calls syncUser action with token data
+    PMO Backend->>Database: UPSERT user record
+    Database-->>PMO Backend: Returns local user profile with roles
+    PMO Backend-->>Frontend: Returns local user profile
     Frontend->>Frontend: Stores user profile in AuthContext, redirects to Dashboard
 ```
 
@@ -104,4 +104,3 @@ sequenceDiagram
 - The build process (`next build`) creates a production-ready standalone Next.js server.
 - The `package.json` `build` script includes `prisma db push` to synchronize the database schema before building the application.
 
-```

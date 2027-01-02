@@ -1,7 +1,7 @@
 
 'use client';
 
-import type { ProjectStatus, Role, User, PmoDivision } from "@prisma/client";
+import type { ProjectStatus, Role, User } from "@prisma/client";
 import { useAuth } from "@/context/auth-context";
 import { ActiveYearManagement } from "./active-year-management";
 import { ProjectStatusManagement } from "./status-management";
@@ -21,7 +21,6 @@ type SettingsTabsProps = {
     currentActiveYear: string;
     users: UserWithRoles[];
     roles: Role[];
-    pmoDivisions: PmoDivision[];
     onDataChange: () => void;
 }
 
@@ -31,7 +30,6 @@ export function SettingsTabs({
     currentActiveYear, 
     users, 
     roles, 
-    pmoDivisions,
     onDataChange 
 }: SettingsTabsProps) {
     const { hasPermission, loading } = useAuth();
@@ -84,7 +82,6 @@ export function SettingsTabs({
                     <UserManagement 
                         initialUsers={users} 
                         initialRoles={roles}
-                        initialPmoDivisions={pmoDivisions}
                         onDataChange={onDataChange}
                     />
                 </TabsContent>

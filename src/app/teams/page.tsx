@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import type { Project as PrismaProject, Team as PrismaTeam, User as PrismaUser } from '@prisma/client';
 import { useRouter } from "next/navigation";
 
-type UserWithRoles = PrismaUser & { pmoDivisionId?: string | null, roles: { name: string }[] };
+type UserWithRoles = PrismaUser & { roles: { name: string }[] };
 
 type TeamWithRelations = PrismaTeam & {
     project: PrismaProject;

@@ -62,7 +62,7 @@ export default function RegisterPage() {
           <ZemenLogo className="w-12 h-12" />
         </div>
         <CardTitle>Create an Account</CardTitle>
-        <CardDescription>Join Zemen Bank EPMO to start managing your projects.</CardDescription>
+        <CardDescription>Join Zemen Bank PMO to start managing your projects.</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>

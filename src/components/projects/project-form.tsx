@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import { useFieldArray, useForm } from "react-hook-form";
@@ -23,7 +22,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
-import { CalendarIcon, ChevronDown, PlusCircle, X } from "lucide-react";
+import { CalendarIcon, PlusCircle, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import {
@@ -33,15 +32,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-    DropdownMenu,
-    DropdownMenuCheckboxItem,
-    DropdownMenuContent,
-    DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Card, CardContent } from "../ui/card";
 import { Separator } from "../ui/separator";
-import type { User, Department, ProjectStatus, PmoDivision } from "@prisma/client";
+import type { User, ProjectStatus } from "@prisma/client";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useMemo } from "react";
 import { Switch } from "../ui/switch";
@@ -76,9 +69,7 @@ const projectSchema = z.object({
   endDate: z.date({ required_error: "An end date is required."}),
   workingYear: z.string().nonempty("An active working year must be set on the Settings page."),
   statusId: z.string().nonempty("Please select a project status."),
-  pmoDivisionId: z.string().nonempty("Please select an EPMO division."),
   projectManagerId: z.string().nonempty("Please select a project manager."),
-  responsibleDepartmentIds: z.array(z.string()).nonempty({ message: "At least one department must be responsible." }),
   hasMilestones: z.boolean().default(false),
   hasCost: z.boolean().default(false),
   currency: z.string(),
@@ -137,8 +128,6 @@ type ProjectFormProps = {
   mode: 'create' | 'edit';
   initialData?: ProjectFormValues;
   users: UserWithRoles[];
-  pmoDivisions: PmoDivision[];
-  departments: Department[];
   projectStatuses: ProjectStatus[];
   onSubmit: (data: ProjectFormValues) => Promise<any>;
 }
@@ -154,7 +143,7 @@ const unformatCurrency = (value: string) => {
     return value.replace(/,/g, '');
 }
 
-export function ProjectForm({ mode, initialData, users, pmoDivisions, departments, projectStatuses, onSubmit }: ProjectFormProps) {
+export function ProjectForm({ mode, initialData, users, projectStatuses, onSubmit }: ProjectFormProps) {
   const router = useRouter();
   const { hasPermission } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -186,9 +175,7 @@ export function ProjectForm({ mode, initialData, users, pmoDivisions, department
       description: "",
       workingYear: getCurrentWorkingYear(),
       statusId: "",
-      pmoDivisionId: "",
       projectManagerId: "",
-      responsibleDepartmentIds: [],
       hasMilestones: false,
       hasCost: false,
       currency: 'ETB',
@@ -202,19 +189,14 @@ export function ProjectForm({ mode, initialData, users, pmoDivisions, department
     defaultValues: augmentedInitialData,
   });
 
-  const selectedPmoDivisionId = form.watch("pmoDivisionId");
+  const projectManagers = useMemo(() => {
+    return nonAdminUsers.filter(user => user.roles.some(r => r.name === 'Project Manager'));
+  }, [nonAdminUsers]);
+
   const hasMilestones = form.watch("hasMilestones");
   const hasCost = form.watch("hasCost");
   const currency = form.watch("currency");
   const currencySymbol = currency === 'USD' ? '$' : 'ETB';
-
-  const projectManagers = useMemo(() => {
-    const usersToFilter = nonAdminUsers;
-    if (!selectedPmoDivisionId) {
-      return usersToFilter;
-    }
-    return usersToFilter.filter(user => user.pmoDivisionId === selectedPmoDivisionId);
-  }, [selectedPmoDivisionId, nonAdminUsers]);
 
   useEffect(() => {
     if (isEditMode && initialData) {
@@ -378,24 +360,6 @@ export function ProjectForm({ mode, initialData, users, pmoDivisions, department
              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField
                     control={form.control}
-                    name="pmoDivisionId"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Owning EPMO Division</FormLabel>
-                            <Select onValueChange={field.onChange} value={field.value}>
-                                <FormControl>
-                                    <SelectTrigger><SelectValue placeholder="Select an Owning EPMO Division" /></SelectTrigger>
-                                </FormControl>
-                                <SelectContent>
-                                    {pmoDivisions.map(div => <SelectItem key={div.id} value={div.id}>{div.name}</SelectItem>)}
-                                </SelectContent>
-                            </Select>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-                <FormField
-                    control={form.control}
                     name="projectManagerId"
                     render={({ field }) => (
                         <FormItem>
@@ -446,51 +410,6 @@ export function ProjectForm({ mode, initialData, users, pmoDivisions, department
                         </FormItem>
                     )}
                 />
-                <FormField
-                  control={form.control}
-                  name="responsibleDepartmentIds"
-                  render={({ field }) => {
-                      const selectedDepts = departments.filter(dept => field.value?.includes(dept.id));
-                      return (
-                      <FormItem className="flex flex-col md:col-span-2">
-                          <FormLabel>Responsible Departments</FormLabel>
-                          <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                              <FormControl>
-                              <Button variant="outline" className={cn("w-full justify-start", !field.value?.length && "text-muted-foreground")}>
-                                  {selectedDepts.length > 0
-                                      ? selectedDepts.map(d => d.name).join(', ')
-                                      : "Select departments..."}
-                                  <ChevronDown className="ml-auto h-4 w-4" />
-                              </Button>
-                              </FormControl>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent className="w-[--radix-dropdown-menu-trigger-width]">
-                              {departments.map((dept) => (
-                              <DropdownMenuCheckboxItem
-                                  key={dept.id}
-                                  checked={field.value?.includes(dept.id)}
-                                  onCheckedChange={(checked) => {
-                                  const newValues = field.value ? [...field.value] : [];
-                                  if (checked) {
-                                      newValues.push(dept.id);
-                                  } else {
-                                      const idx = newValues.indexOf(dept.id);
-                                      if (idx > -1) newValues.splice(idx, 1);
-                                  }
-                                  field.onChange(newValues);
-                                  }}
-                              >
-                                  {dept.name}
-                              </DropdownMenuCheckboxItem>
-                              ))}
-                          </DropdownMenuContent>
-                          </DropdownMenu>
-                          <FormMessage />
-                      </FormItem>
-                      )
-                  }}
-              />
              </div>
         </div>
 

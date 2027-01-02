@@ -125,3 +125,24 @@ export async function changePassword(data: ChangePasswordPayload, accessToken: s
         return { success: false, error: 'Could not connect to the authentication service.' };
     }
 }
+
+export async function updateAvatar(userId: string, avatarDataUrl: string) {
+    if (!avatarDataUrl.startsWith('data:image/')) {
+        return { success: false, error: 'Invalid image format.' };
+    }
+    // Limit to ~2MB (base64 encoded)
+    if (avatarDataUrl.length > 2_800_000) {
+        return { success: false, error: 'Image is too large. Please use an image under 2MB.' };
+    }
+    try {
+        await prisma.user.update({
+            where: { id: userId },
+            data: { avatar: avatarDataUrl },
+        });
+        revalidatePath('/profile');
+        return { success: true };
+    } catch (error) {
+        console.error('Failed to update avatar:', error);
+        return { success: false, error: 'Failed to save avatar.' };
+    }
+}

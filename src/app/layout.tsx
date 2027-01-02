@@ -6,15 +6,15 @@ import { Toaster } from "@/components/ui/toaster";
 import { cn } from "@/lib/utils";
 import { AuthProvider } from "@/context/auth-context";
 import { SessionProvider } from "next-auth/react";
-import { auth } from "@/app/api/auth/[...nextauth]/route";
+import { auth } from "@/auth";
 import { AuthShell } from "@/components/auth-shell";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
   title: {
-    default: "Zemen Bank EPMO",
-    template: "%s | Zemen Bank EPMO",
+    default: "Zemen Bank PMO",
+    template: "%s | Zemen Bank PMO",
   },
   description: "A project management solution to assign tasks and manage activity online.",
   manifest: "/manifest.json",

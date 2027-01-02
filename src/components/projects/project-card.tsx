@@ -28,7 +28,6 @@ import { Badge } from '../ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { ScrollArea } from '../ui/scroll-area';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 
 
 type ProjectListItemProps = {
@@ -289,155 +288,138 @@ export function ProjectListItem({
           </div>
         </CardHeader>
 
-        <CardContent className="flex-grow flex flex-col justify-end pt-0">
-          <Separator className="mb-4" />
-          
+        <CardContent className="flex-grow flex flex-col pt-0">
+          <Separator className="mb-3" />
+
           {/* Teams Section */}
-          <div className="space-y-3">
-            <div 
-                className="flex justify-between items-center cursor-pointer p-2 rounded-md hover:bg-muted/50 transition-colors"
-                onClick={(e) => {
-                    e.stopPropagation();
-                    onExpandToggle(project.id, 'teams');
-                }}
+          <div className="mb-3">
+            <button
+              type="button"
+              className="flex items-center justify-between w-full px-1 py-1.5 rounded-md hover:bg-muted/50 transition-colors text-left"
+              onClick={(e) => { e.stopPropagation(); onExpandToggle(project.id, 'teams'); }}
             >
-                <div className="flex items-center gap-2">
-                  <Users className="h-4 w-4 text-blue-600" />
-                  <h4 className="font-semibold text-blue-700">Teams ({project.teams?.length || 0})</h4>
-                </div>
-                <div className="flex items-center gap-2">
-                    {canManageTeams.create && (
-                        <Button variant="secondary" size="sm" onClick={handleAddTeamClick}>
-                            <PlusCircle className="mr-2 h-4 w-4" />
-                            Add Team
-                        </Button>
-                    )}
-                    <div className="cursor-pointer p-1">
-                        <ChevronDown className={cn("h-5 w-5 transition-transform text-blue-600", isTeamsExpanded && "rotate-180")} />
-                    </div>
-                </div>
-            </div>
+              <div className="flex items-center gap-2">
+                <Users className="h-4 w-4 text-blue-600" />
+                <span className="font-semibold text-sm text-blue-700">
+                  Teams ({project.teams?.length || 0})
+                </span>
+              </div>
+              <ChevronDown className={cn("h-4 w-4 text-blue-500 transition-transform duration-200", isTeamsExpanded && "rotate-180")} />
+            </button>
 
             {isTeamsExpanded && (
-              <div className="ml-6 space-y-3 border-l-2 border-blue-200 pl-4">
-                {(project.teams && project.teams.length > 0) ? (
-                    <div className="space-y-3">
-                        {project.teams.map((team: any) => {
-                            const teamLead = team.teamLead;
-                            const teamMembers = team.members.filter((m: any) => m.id !== team.teamLeadId);
-
-                            return (
-                                <div key={team.id} className="text-sm p-3 rounded-md bg-blue-50 border border-blue-200 group">
-                                    <div className="flex justify-between items-start">
-                                        <h5 className="font-semibold text-blue-800">{team.name}</h5>
-                                        <div className="flex items-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                            {canManageTeams.update && (
-                                                <Button variant="ghost" size="icon" className="h-6 w-6" onClick={(e) => handleEditTeamClick(e, team)}>
-                                                    <Edit className="h-3 w-3" />
-                                                </Button>
-                                            )}
-                                            {canManageTeams.delete && (
-                                                <Button variant="ghost" size="icon" className="h-6 w-6 text-destructive hover:text-destructive" onClick={(e) => handleDeleteTeamClick(e, team)}>
-                                                    <Trash2 className="h-3 w-3" />
-                                                </Button>
-                                            )}
-                                        </div>
-                                    </div>
-                                    <div className="text-blue-600 mt-1 space-y-1">
-                                        {teamLead && <p><span className="font-semibold">Lead:</span> {teamLead.name}</p>}
-                                        {teamMembers.length > 0 && <p><span className="font-semibold">Members:</span> {teamMembers.map((m: any) => m.name).join(', ')}</p>}
-                                    </div>
-                                </div>
-                            )
-                        })}
+              <div className="mt-2 space-y-2 pl-3 border-l-2 border-blue-100 ml-2">
+                {(project.teams && project.teams.length > 0) ? project.teams.map((team: any) => {
+                  const teamLead = team.teamLead;
+                  const memberCount = team.members?.filter((m: any) => m.id !== team.teamLeadId).length || 0;
+                  return (
+                    <div key={team.id} className="flex items-start justify-between p-2 rounded-md bg-blue-50/60 border border-blue-100 group text-sm">
+                      <div>
+                        <p className="font-semibold text-blue-800">{team.name}</p>
+                        {teamLead && <p className="text-xs text-blue-600">Lead: {teamLead.name}</p>}
+                        {memberCount > 0 && <p className="text-xs text-blue-500">{memberCount} member{memberCount !== 1 ? 's' : ''}</p>}
+                      </div>
+                      <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        {canManageTeams.update && (
+                          <Button variant="ghost" size="icon" className="h-6 w-6" onClick={(e) => handleEditTeamClick(e, team)}>
+                            <Edit className="h-3 w-3" />
+                          </Button>
+                        )}
+                        {canManageTeams.delete && (
+                          <Button variant="ghost" size="icon" className="h-6 w-6 text-destructive hover:text-destructive" onClick={(e) => handleDeleteTeamClick(e, team)}>
+                            <Trash2 className="h-3 w-3" />
+                          </Button>
+                        )}
+                      </div>
                     </div>
-                ) : (
-                    <p className="text-sm text-blue-600 mt-2">No teams assigned.</p>
+                  );
+                }) : (
+                  <p className="text-xs text-muted-foreground py-2">No teams assigned yet.</p>
                 )}
               </div>
             )}
           </div>
 
-          {/* Visual Separator */}
-          <Separator className="my-4" />
-
           {/* Tasks Section */}
-          <div className="space-y-3">
-            <div 
-                className="flex justify-between items-center cursor-pointer p-2 rounded-md hover:bg-muted/50 transition-colors" 
-                onClick={(e) => {
-                    e.stopPropagation();
-                    onExpandToggle(project.id, 'tasks');
-                }}
+          <div>
+            <button
+              type="button"
+              className="flex items-center justify-between w-full px-1 py-1.5 rounded-md hover:bg-muted/50 transition-colors text-left"
+              onClick={(e) => { e.stopPropagation(); onExpandToggle(project.id, 'tasks'); }}
             >
-                <div className="flex items-center gap-2">
-                  <CheckSquare className="h-4 w-4 text-green-600" />
-                  <h4 className="font-semibold text-green-700">Tasks ({completedTasksCount}/{allTasks.length})</h4>
-                </div>
-                <div className="flex items-center gap-2">
-                    {canManageTasks && (
-                        <Button variant="secondary" size="sm" onClick={handleAddTaskClick}>
-                            <PlusCircle className="mr-2 h-4 w-4" />
-                            Add Task
-                        </Button>
-                    )}
-                    <div className="cursor-pointer p-1">
-                        <ChevronDown className={cn("h-5 w-5 transition-transform text-green-600", isTasksExpanded && "rotate-180")} />
-                    </div>
-                </div>
-            </div>
-          
-          {isTasksExpanded && (
-            <div className="ml-6 space-y-3 border-l-2 border-green-200 pl-4">
-              {allTasks.length > 0 ? (
-                <Tabs defaultValue="today" className="w-full">
-                    <TabsList className="grid w-full grid-cols-2">
-                        <TabsTrigger value="today">Today's Tasks ({completedTodaysTasksCount}/{todaysTasks.length})</TabsTrigger>
-                        <TabsTrigger value="other">Other Tasks ({completedOtherTasksCount}/{otherTasks.length})</TabsTrigger>
-                    </TabsList>
-                    <TabsContent value="today">
-                      {todaysTasks.length > 0 ? (
-                        <ScrollArea className="h-48 pr-3">
-                          <div className="space-y-1.5">
-                            {todaysTasks.map((task: any) => <TaskRow key={task.id} task={task} />)}
-                          </div>
-                        </ScrollArea>
-                      ) : (
-                         <div className="text-center text-sm text-green-600 py-4 border-2 border-dashed border-green-200 rounded-lg bg-green-50">
-                            No tasks were created today.
-                         </div>
+              <div className="flex items-center gap-2">
+                <CheckSquare className="h-4 w-4 text-green-600" />
+                <span className="font-semibold text-sm text-green-700">
+                  Tasks ({completedTasksCount}/{allTasks.length} done)
+                </span>
+              </div>
+              <ChevronDown className={cn("h-4 w-4 text-green-500 transition-transform duration-200", isTasksExpanded && "rotate-180")} />
+            </button>
+
+            {isTasksExpanded && (
+              <div className="mt-2 pl-3 border-l-2 border-green-100 ml-2">
+                {allTasks.length > 0 ? (
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
+                      <span>Today: {completedTodaysTasksCount}/{todaysTasks.length}</span>
+                      {userCreatedMilestones.length > 0 && (
+                        <Select value={selectedMilestoneId} onValueChange={setSelectedMilestoneId}>
+                          <SelectTrigger className="h-6 text-xs w-[160px]">
+                            <SelectValue placeholder="All milestones" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="all">All Milestones</SelectItem>
+                            {userCreatedMilestones.map((m: any) => (
+                              <SelectItem key={m.id} value={m.id}>{m.title}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
                       )}
-                    </TabsContent>
-                    <TabsContent value="other">
-                        {userCreatedMilestones.length > 0 && (
-                            <Select value={selectedMilestoneId} onValueChange={setSelectedMilestoneId}>
-                                <SelectTrigger className="w-full sm:w-[240px] h-9 mb-4">
-                                    <SelectValue placeholder="Filter by milestone..." />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="all">All Milestones</SelectItem>
-                                    {userCreatedMilestones.map((m: any) => (
-                                        <SelectItem key={m.id} value={m.id}>{m.title}</SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        )}
-                        <ScrollArea className="h-48 pr-3">
-                          <div className="space-y-1.5">
-                            {filteredTasks.map((task: any) => <TaskRow key={task.id} task={task} />)}
-                          </div>
-                        </ScrollArea>
-                    </TabsContent>
-                </Tabs>
-              ) : (
-                   <div className="text-center text-sm text-green-600 py-4 border-2 border-dashed border-green-200 rounded-lg bg-green-50">
-                      No tasks yet for this project.
+                    </div>
+                    <ScrollArea className="h-40 pr-2">
+                      <div className="space-y-1.5">
+                        {(selectedMilestoneId === 'all' ? allTasks : filteredTasks).slice(0, 20).map((task: any) => (
+                          <TaskRow key={task.id} task={task} />
+                        ))}
+                      </div>
+                    </ScrollArea>
                   </div>
-              )}
-            </div>
-          )}
+                ) : (
+                  <p className="text-xs text-muted-foreground py-2">No tasks yet. Use "Add Task" below to get started.</p>
+                )}
+              </div>
+            )}
           </div>
         </CardContent>
+
+        {/* Action Footer */}
+        {(canManageTasks || canManageTeams.create) && (
+          <CardFooter className="pt-0 pb-4 px-6 gap-2 flex-wrap">
+            <Separator className="mb-3 w-full" />
+            {canManageTasks && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="flex-1 min-w-[110px] gap-1.5 border-green-200 text-green-700 hover:bg-green-50 hover:text-green-800 hover:border-green-300"
+                onClick={handleAddTaskClick}
+              >
+                <PlusCircle className="h-3.5 w-3.5" />
+                Add Task
+              </Button>
+            )}
+            {canManageTeams.create && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="flex-1 min-w-[110px] gap-1.5 border-blue-200 text-blue-700 hover:bg-blue-50 hover:text-blue-800 hover:border-blue-300"
+                onClick={handleAddTeamClick}
+              >
+                <PlusCircle className="h-3.5 w-3.5" />
+                Add Team
+              </Button>
+            )}
+          </CardFooter>
+        )}
       </Card>
       <AlertDialog open={!!taskToDelete} onOpenChange={() => setTaskToDelete(null)}>
           <AlertDialogContent>
